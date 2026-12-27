@@ -1,6 +1,7 @@
 """Compatibility and retirement rules for immutable artifacts. No network calls."""
 import json,re,time,math,hashlib
 from pathlib import Path
+from model_inventory import MICRO,publish
 from discovery import SUITE,DAY,digest,BLOCK,OWNERS,LICENSE
 
 def require(x):
@@ -88,7 +89,7 @@ def evaluate(prev,inventory,results,now,run,expected):
         require(len(json.dumps(x))<=3000 and k in expected)
         if x['mode']=='inference':
             e=runtime(k)
-            m=inventory[k] if k in ('challenge','compact','extended') else SUITE["models"]["mini" if k=="upgrade" else "fit" if k in ("variant","kobold","koboldprev") else k]
+            m=inventory[k] if k in MICRO or k in ('challenge','compact','extended') else SUITE["models"]["mini" if k=="upgrade" else "fit" if k in ("variant","kobold","koboldprev") else k]
             require(x["model"]==m["sha"] and x["engine"]==e["sha"] and valid_sample(x["sample"],e))
         tests[k]=x
     engine_checks={}
@@ -141,7 +142,16 @@ def evaluate(prev,inventory,results,now,run,expected):
     for row in sorted(known.values(),key=priority,reverse=True):
         identity=('engine',row['record']['sha']) if row['kind']=='engine' else ('weight',row['id'])
         unique.setdefault(identity,row)
-    pool=list(unique.values())[:490]
+    # Reserve one representative per base family and size tier before filling in other quants.
+    first={};rest=[]
+    for x in unique.values():
+        if x['kind']=='engine':key=('engine',x['id'])
+        else:
+            size=x['file']['size']/2**30
+            key=((x.get('parent') or x['repo']).lower(),sum(size>=v for v in (1,3,6,10,16,24,48)))
+        if key not in first:first[key]=x
+        else:rest.append(x)
+    pool=(list(first.values())+rest)[:490]
     # Optional profiles are a separate namespace. Legacy clients never install a new runtime family.
     variants=[p for p in old.get('compatible',[]) if now-p['tested']<14*DAY]
     oldplans={x["model"]["sha"]:x for x in prev["tested"] if now-x['tested']<=30*DAY}
@@ -149,7 +159,7 @@ def evaluate(prev,inventory,results,now,run,expected):
     for k,x in results.items():
         if k in ("strata","basalt"):continue
         e=runtime(k)
-        m=inventory[k] if k in ('challenge','compact','extended') else SUITE["models"]["mini" if k=="upgrade" else "fit" if k in ("variant","kobold","koboldprev") else k]
+        m=inventory[k] if k in MICRO or k in ('challenge','compact','extended') else SUITE["models"]["mini" if k=="upgrade" else "fit" if k in ("variant","kobold","koboldprev") else k]
         if not m:continue
         identifier='combo/'+m['sha']+'/'+e['sha']
         s=x.get("sample")
@@ -230,6 +240,7 @@ def evaluate(prev,inventory,results,now,run,expected):
     kobolds=sorted((v for v in variants if v['engine']['repo']==KOBOLD),
                    key=lambda v:tuple(map(int,v['engine']['version'][1:].split('.'))),reverse=True)
     variants=[v for v in variants if v['engine']['repo']!=KOBOLD]+kobolds[:2]
-    ci=dict(extra=sorted(extra,key=lambda x:x['tested'],reverse=True)[:12],architecture_revision=1,compatible=variants,profile_revision=2,policy=5,pilot=pilot["version"],watch=inventory.get('watch',{}),labels=labels,references=sorted(refs.values(),key=lambda x:x['date'],reverse=True)[:100],run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
+    cards,micro=publish(inventory,old,tests,tracking,SUITE['engine'],now)
+    ci=dict(special_cards=cards,micro=micro,extra=sorted(extra,key=lambda x:x['tested'],reverse=True)[:12],architecture_revision=1,compatible=variants,profile_revision=2,policy=5,pilot=pilot["version"],watch=inventory.get('watch',{}),labels=labels,references=sorted(refs.values(),key=lambda x:x['date'],reverse=True)[:100],run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
     return dict(schema=1,revision=max(now,prev["revision"]+1),created=now,expires=now+7*DAY,tested=approved,
         pool=pool,retired=sorted(retired)[-500:],sources=inventory['sources'],ci=ci)

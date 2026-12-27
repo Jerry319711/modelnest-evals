@@ -1,6 +1,7 @@
 """Standalone Windows CPU inference and native runtime integration tests."""
 import json,sys,time,urllib.request as u,zipfile,statistics,hashlib,os,re,subprocess,shutil,tarfile,ctypes
 from pathlib import Path
+from model_inventory import MICRO
 
 suite=json.loads(Path("suite.json").read_bytes())
 key=sys.argv[1]
@@ -103,7 +104,7 @@ def measure(e,w):
                 try:marks.append(int(grade(reply)))
                 except ValueError:marks.append(0)
             print('json, sequence, chinese, python',marks)
-            passed_stream=streamed_followup(url,options) if rec['dialect']=='message-blocks' or key in ('variant','kobold','koboldprev','fit') else None
+            passed_stream=streamed_followup(url,options) if rec['dialect']=='message-blocks' or key in MICRO or key in ('variant','kobold','koboldprev','fit') else None
             rates=[]
             for n in range(3):
                 data=dict(prompt=str(n)+' Read the following and reply concisely. '+("Local inference on a computer. "*24),n_predict=24,ignore_eos=True,temperature=0,cache_prompt=False)
@@ -126,7 +127,7 @@ def measure(e,w):
 def run():
     if key in ['strata','basalt']:return probe()
     inventory=json.loads(Path('incoming/inventory.json').read_bytes())
-    w=inventory[key] if key in ('challenge','compact','extended') else suite['models']['mini' if key=='upgrade' else 'fit' if key in ('variant','kobold','koboldprev') else key]
+    w=inventory[key] if key in MICRO or key in ('challenge','compact','extended') else suite['models']['mini' if key=='upgrade' else 'fit' if key in ('variant','kobold','koboldprev') else key]
     e=inventory[key]['record'] if key in ('upgrade','variant','kobold','koboldprev') else suite['engine']
     if key in ('challenge','compact','extended'):
         from policy import valid_engine

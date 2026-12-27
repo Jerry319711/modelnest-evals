@@ -128,6 +128,10 @@ def origin(repo):
         cfg=get('https://huggingface.co/'+repo+'/resolve/'+data['sha']+'/config.json')
         cfg=cfg.get('text_config') or cfg
         info['arch']=architecture(cfg)
+        count=(data.get('safetensors') or {}).get('total')
+        if type(count)==int and 1e6<=count<=1e13:info['arch']['parameters']=count
+        for field,label in [('num_experts','experts'),('num_experts_per_tok','active_experts')]:
+            if type(cfg.get(field))==int and 0<cfg[field]<=65536:info['arch'][label]=cfg[field]
         layers=cfg['num_hidden_layers'];heads=cfg['num_attention_heads']
         width=cfg.get('head_dim') or cfg['hidden_size']//heads
         n=cfg.get('num_key_value_heads') or heads
@@ -223,6 +227,12 @@ def main():
     gh=group(SUITE['projects'],release)
     hubs=group([(s,o) for s in ('hf','ms') for o in ('downloads','lastModified','likes')]+[('hf',s) for s in ['createdAt','trendingScore','size-1B','size-2B','size-4B','size-Flash','size-Inkling','size-35B']]+[('hf','owner-'+author) for author in ('Qwen','unsloth','bartowski','OpenBMB','lmstudio-community','LiquidAI','microsoft','HuggingFaceTB','ibm-granite','ggml-org','deepseek-ai')],lambda p:community(*p))
     repos={(x['site'],x['repo']):x for page in hubs.values() for x in page}
+    # Sweep different weight classes on successive six-hour refreshes.
+    rotation=('0.5B','0.8B','1.5B','3B','7B','8B','9B','12B','14B','20B','24B','27B','30B','32B','70B','MoE')
+    offset=(NOW//21600*4)%len(rotation)
+    extra=group(['size-'+k for k in rotation[offset:offset+4]],lambda k:community('hf',k))
+    for page in extra.values():
+        for x in page:repos.setdefault((x['site'],x['repo']),x)
     details=group(repos,lambda k:weights(repos[k]))
     pool={x['id']:x for files in details.values() for x in files}
     annotate(pool)
@@ -278,6 +288,8 @@ def main():
                 cases.append(kind)
                 if 'fit' not in cases:cases.append('fit')
         except Exception as exc:print('variant unavailable',type(exc).__name__)
+    from model_inventory import collect
+    collect(get,group,inventory,prior,cases,NOW)
     if not cases:cases.append('mini')
     print("community",len(details),"repos",len(pool),"records",inventory["sources"])
     print("tracked",len(gh),"model checks",[(k,x['state']) for k,x in models.items()],"matrix",cases)

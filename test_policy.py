@@ -71,3 +71,20 @@ class Acceptance(unittest.TestCase):
         self.assertEqual(len(out["tested"]),1)
         self.assertTrue(all(x["state"]=='unknown' and not x["inference"] for x in out['ci']['matrix']))
         check(out)
+
+class ExtendedInventory(unittest.TestCase):
+    def test_split_counts(self):
+        from model_inventory import shards
+        files=[('UD-IQ1_S/M-UD-IQ1_S-0000%d-of-00002.gguf'%i,i,str(i)) for i in (1,2)]
+        self.assertFalse(shards(files[:1]))
+        self.assertEqual(shards(files)[0],dict(size=3,quant='UD-IQ1_S',parts=2))
+        self.assertFalse(shards([(n,s,'a') for n,s,k in files]))
+    def test_stale_cards(self):
+        from model_inventory import publish
+        old=dict(special_cards={'flashnext':dict(checked=1)})
+        self.assertEqual(publish({},old,{},{},{},20*86400),({},[]))
+    def test_micro_without_stream(self):
+        from model_inventory import publish
+        card=dict(special_cards={'bonsai4':dict(checked=1,sha='m')})
+        tests={'bonsai4':dict(engine='e',model='m',stamp=1,sample=dict(correct=2,state='passed',stream=False))}
+        self.assertFalse(publish(card,{},tests,{'combo/m/e':dict(state='verified')},dict(sha='e'),2)[1])

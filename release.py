@@ -20,7 +20,7 @@ def check(doc):
         require((compatible(e) or standalone(e)) and m==SUITE["models"]["fit"])
         require(s.get("stream") is True and valid_sample(s,e) and passes(s))
     require(len(doc['tested'])<=50 and len(doc['pool'])<=500)
-    for pair in doc["tested"]+doc.get("ci",{}).get("extra",[]):
+    for pair in doc["tested"]+doc.get("ci",{}).get("extra",[])+doc.get("ci",{}).get("micro",[]):
         e=pair['engine'];m=pair['model'];s=pair['sample']
         require(valid_engine(e) and valid_sample(s,e) and passes(s))
         require(re.fullmatch(r'[\w.-]+/[\w.-]+',m['repo']) and re.fullmatch(r'[\w.-]+\.gguf',m['file'],re.I))
