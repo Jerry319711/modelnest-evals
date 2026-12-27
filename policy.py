@@ -15,7 +15,7 @@ def valid_file(x):
           and re.fullmatch(r'[\w.-]+\.gguf',name,re.I) and not re.search(r'-\d+-of-',name)
           and f['site']==x['site'] and f['site'] in ('hf','ms') and f['license'].lower() in LICENSE
           and re.fullmatch('[0-9a-f]{40}',f['rev']) and re.fullmatch('[0-9a-f]{64}',f['sha'])
-          and type(f['size'])==int and 0<f['size']<2**38 and re.fullmatch('Q[45]_K_M|Q[68]_0',x['version']))
+          and type(f['size'])==int and 0<f['size']<2**38 and re.fullmatch('IQ3_XXS|Q[45]_K_M|Q[68]_0',x['version']))
     except Exception:return False
 
 def valid_engine(e):
@@ -37,7 +37,8 @@ def lifecycle(old,state,now,ttl=14*DAY):
     last=old.get("last",0)
     count=old.get("failures",0)+int(state=="failed")
     if state=="mismatch" or count>=2 or last and now-last>ttl:status="retired"
-    elif state=="failed":status="quarantine"
+    elif state=="failed" or old.get("state")=="quarantine":status="quarantine"
+    elif old.get("state")=="retired":status="retired"
     else:status="unverified"
     return dict(state=status,last=last,failures=count)
 def slot(x):return digest([x['model']['sha'],x['engine']['sha']])
@@ -61,7 +62,7 @@ def evaluate(prev,inventory,results,now,run,expected):
     for k,repo in [('strata','Niko1221/Strata'),('basalt','jesdga95/basalt')]:
         x=tests.get(k,{})
         tag=inventory['projects'].get(repo,{}).get('tag')
-        ok=x.get("mode")=="compatibility" and x.get("tag")==tag and len(x['checks'])==2 and x["checks"][1]==0
+        ok=x.get("mode")=="compatibility" and x.get("tag")==tag and len(x['checks'])==2 and x['checks'][1]==0 and (k=='basalt' or x['checks'][0]==0)
         oldrec=tracking.get(k,{})
         if ok and now-x['stamp']<7*DAY:state='ok'
         elif k in results and x.get('mode')=='compatibility' and x.get("tag")==tag:state='failed'
@@ -86,6 +87,19 @@ def evaluate(prev,inventory,results,now,run,expected):
     for x in inventory["pool"]:
         if x["kind"]=='weight' and valid_file(x) or x["kind"]=='engine' and valid_engine(x['record']):
             known[x["id"]]=x
+    # Keep measured large GGUFs discoverable even when rankings rotate.
+    # They remain hardware-filtered trial candidates, never the starter install.
+    for k in ("q8","q14","glimmer30"):
+        x=tests.get(k,{})
+        m=SUITE['models'][k]
+        if x.get('mode')!='inference' or x.get("model")!=m["sha"] or x["engine"]!=SUITE['engine']['sha']:continue
+        if not passes(x["sample"]) or now-x['stamp']>=14*DAY:continue
+        uid=digest(['weight','hf',m['repo'],m['sha']])
+        if known.get(uid,{}).get('seen',0)>=x['stamp']:continue
+        w=dict(site='hf',**{t:m[t] for t in ['repo','file','size','sha','rev','license']})
+        row=dict(kind='weight',id=uid,site='hf',file=w,repo=m['repo'],version=m['quant'],downloads=0,
+                 likes=0,date='',record=None,status='active',seen=x['stamp'])
+        if valid_file(row):known[uid]=row
     pool=sorted(known.values(),key=lambda v:v['seen'],reverse=True)[:360]
     oldplans={x["model"]["sha"]:x for x in prev["tested"] if now-x['tested']<=30*DAY}
     plans=oldplans.copy()
@@ -105,7 +119,7 @@ def evaluate(prev,inventory,results,now,run,expected):
         if k not in ("mini","qwen","challenge","upgrade"):continue
         if k=='challenge':
             if not any(valid_file(row) and row['file']['sha']==m['sha'] for row in inventory['pool'] if row['kind']=='weight'):continue
-            if m["size"]>1024**3 or not re.search(r'[._-]'+m["quant"]+r'\.gguf$',m['file'],re.I):continue
+            if m["size"]>3*1024**3 or not re.search(r'[._-]'+m["quant"]+r'\.gguf$',m['file'],re.I):continue
         if k=='upgrade':
             if "sample" not in results["mini"] or not faster(s,results["mini"]["sample"]):continue
         current=plans.get(m['sha'])
@@ -116,6 +130,6 @@ def evaluate(prev,inventory,results,now,run,expected):
     retired=(set(prev['retired'])|{slot(x) for x in prev['tested']})-{slot(x) for x in approved}
     # Group file/engine failures by immutable pair, not by family or model title.
     tracking={k:v for k,v in tracking.items() if not k.startswith("combo/") or not v["last"] or now-v["last"]<60*DAY}
-    ci=dict(run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
+    ci=dict(policy=2,run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
     return dict(schema=1,revision=max(now,prev["revision"]+1),created=now,expires=now+7*DAY,tested=approved,
         pool=pool,retired=sorted(retired)[-500:],sources=inventory['sources'],ci=ci)

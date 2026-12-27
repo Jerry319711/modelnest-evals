@@ -99,7 +99,9 @@ def group(items,fn):
     return out
 
 def challenge(pool,prior):
-    seen={d.get('model') for d in prior.get("ci",{}).get("tests",{}).values()}
+    history=prior.get('ci',{})
+    seen={k.split('/')[1] for k in history.get('tracking',{}) if k.startswith('combo/')}
+    if history.get('policy')!=2:seen=set()
     models=[x for x in pool if x['kind']=='weight' and x['site']=='hf' and x['file']['size']<=3*2**30 and
         x['repo'].split('/')[0].lower() in {'qwen','openbmb','microsoft','ibm-granite','liquidai','huggingfacetb','deepseek-ai'} and
         x['file']['sha'] not in {m['sha'] for m in SUITE['models'].values()} and x['file'].get("context",8192)>=8192]
@@ -131,10 +133,10 @@ def main():
         repo={"strata":"Niko1221/Strata","basalt":"jesdga95/basalt"}.get(k)
         if (k=='mini15' and not prior.get('glimmer30')) or NOW-last.get("stamp",0)>=due or (repo and gh.get(repo,{}).get('tag')!=last.get('tag')):cases.append(k)
     inventory["challenge"]=challenge(inventory["pool"],previous)
-    if inventory["challenge"] and (NOW-prior.get("challenge",{}).get("stamp",0)>=DAY):cases.append("challenge")
+    if inventory["challenge"] and (previous.get("ci",{}).get("policy")!=2 or NOW-prior.get("challenge",{}).get("stamp",0)>=DAY):cases.append("challenge")
     if build and int(build['version'][1:])>int(SUITE['engine']['version'][1:]):
         inventory['upgrade']=build
-        if prior.get("upgrade",{}).get("engine")!=build["record"]["sha"]:
+        if prior.get("upgrade",{}).get("engine")!=build["record"]["sha"] or NOW-prior.get("upgrade",{}).get("stamp",0)>7*DAY:
             cases.append("upgrade")
             if "mini" not in cases:cases.append("mini")
     if not cases:cases.append('mini')

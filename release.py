@@ -57,5 +57,15 @@ def main():
         git("-C","data","fetch","origin","main")
         content=subprocess.check_output(["git","-C","data","show","FETCH_HEAD:index.json"],cwd=root)
         require(content==raw)
+        # Publish comparable aggregates only. This report carries no install instructions.
+        ci=doc['ci']
+        week=time.strftime('%G-W%V',time.gmtime(doc['created']))
+        report=dict(week=week,revision=doc['revision'],run=run,index_sha256=hashlib.sha256(raw).hexdigest(),
+            tracked=len(ci['projects']),candidates=len(doc['pool']),plans=len(doc['tested']),
+            engines={k:v['state'] for k,v in ci['engines'].items()},
+            tests={k:{a:x[a] for a in ('mode','stamp','model','engine','sample','run','tag','checks','reason') if a in x} for k,x in ci['tests'].items()},
+            excluded={k:v['state'] for k,v in ci['tracking'].items() if v['state'] in ('quarantine','retired')})
+        with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+            print('report='+json.dumps(report,separators=(',',':')),file=f)
         print("verified release",doc['revision'],hashlib.sha256(raw).hexdigest(),"plans",len(doc["tested"]),"pool",len(doc["pool"]))
 if __name__=='__main__':main()

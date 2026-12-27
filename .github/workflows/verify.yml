@@ -57,6 +57,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     timeout-minutes: 6
     environment: catalog
+    outputs:
+      report: ${{ steps.publish.outputs.report }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -66,9 +68,37 @@ jobs:
           path: incoming
       - name: Policy checks
         run: /usr/bin/python3 -m unittest test_policy
-      - name: Sign only accepted results and verify the pushed bytes
+      - id: publish
+        name: Sign only accepted results and verify the pushed bytes
         env:
           MATRIX: ${{ needs.inventory.outputs.cases }}
           INDEX_KEY_B64: ${{ secrets.INDEX_KEY_B64 }}
           CATALOG_WRITER: ${{ secrets.CATALOG_WRITER }}
         run: /usr/bin/python3 release.py
+  history:
+    runs-on: ubuntu-24.04
+    needs: sign
+    permissions:
+      contents: write
+    timeout-minutes: 3
+    steps:
+      - name: Save the first verified performance snapshot of each ISO week
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ needs.sign.outputs.report }}
+        run: |
+          python3 - <<'PY'
+          import os,json,base64,subprocess,re
+          report=json.loads(os.environ['REPORT'])
+          week=report['week']
+          assert re.fullmatch(r'[0-9]{4}-W[0-9]{2}',week)
+          assert report['run']==os.environ['GITHUB_RUN_ID']
+          url="repos/Jerry319711/modelnest-evals/contents/reports/"+week+".json"
+          if subprocess.run(['gh','api',url,'--silent'],capture_output=True).returncode==0:
+              print("Snapshot already exists",week)
+          else:
+              data=(json.dumps(report,sort_keys=True,indent=2)+'\n').encode()
+              request=dict(message='Windows benchmark results '+week,content=base64.b64encode(data).decode())
+              subprocess.run(['gh','api',url,'-X','PUT','--input','-','--silent'],input=json.dumps(request).encode(),check=True)
+              print("Recorded",week)
+          PY

@@ -8,6 +8,8 @@ class Acceptance(unittest.TestCase):
         self.assertEqual(lifecycle(ok,"unknown",11)['failures'],0)
         one=lifecycle(ok,"failed",11)
         self.assertEqual(one["state"],"quarantine")
+        self.assertEqual(lifecycle(one,"unknown",12)["state"],"quarantine")
+        self.assertEqual(lifecycle(lifecycle(ok,"mismatch",12),"unknown",13)["state"],"retired")
         self.assertEqual(lifecycle(one,"failed",12)["state"],"retired")
         self.assertEqual(lifecycle(ok,"mismatch",11)["state"],"retired")
         self.assertEqual(lifecycle(ok,"unknown",15*DAY)["state"],"retired")
