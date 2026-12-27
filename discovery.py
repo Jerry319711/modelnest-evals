@@ -78,7 +78,8 @@ def release(repo):
     arr=get("https://api.github.com/repos/"+repo+"/releases?per_page=6")
     v=next((r for r in arr if not r['draft'] and not r['prerelease']),None) or next((r for r in arr if not r['draft']),None)
     if not v:return dict(repo=repo,state='tracking')
-    d=dict(repo=repo,state='candidate',tag=v['tag_name'][:80],published=v['published_at'],preview=v['prerelease'])
+    from adapters import detect_assets
+    d=dict(platforms=detect_assets(v),repo=repo,state='candidate',tag=v['tag_name'][:80],published=v['published_at'],preview=v['prerelease'])
     if repo=='ggml-org/llama.cpp':
         for rev in arr:
             ver=rev['tag_name']
@@ -108,6 +109,16 @@ def group(items,fn):
             except Exception as e:print("missing",jobs[job],type(e).__name__,getattr(e,'code',''))
     return out
 
+def architecture(cfg):
+    name=cfg.get('model_type','')
+    if not isinstance(name,str) or not re.fullmatch(r'[\w.-]{1,55}',name):name='unknown'
+    layers=cfg.get('layer_types') or []
+    if cfg.get('kv_lora_rank'):cache='latent'
+    elif any('linear' in str(l) or 'mamba' in str(l) for l in layers):cache='hybrid'
+    elif cfg.get('num_key_value_heads',0) and cfg.get('num_key_value_heads')!=cfg.get('num_attention_heads'):cache='gqa'
+    else:cache='standard'
+    return dict(name=name,cache=cache,moe=bool(cfg.get('num_experts_per_tok') or cfg.get('num_local_experts') or cfg.get('n_routed_experts')))
+
 def origin(repo):
     data=get('https://huggingface.co/api/models/'+repo)
     if data['id'].casefold()!=repo.casefold():return {}
@@ -116,6 +127,7 @@ def origin(repo):
     try:
         cfg=get('https://huggingface.co/'+repo+'/resolve/'+data['sha']+'/config.json')
         cfg=cfg.get('text_config') or cfg
+        info['arch']=architecture(cfg)
         layers=cfg['num_hidden_layers'];heads=cfg['num_attention_heads']
         width=cfg.get('head_dim') or cfg['hidden_size']//heads
         n=cfg.get('num_key_value_heads') or heads
@@ -135,6 +147,7 @@ def annotate(pool):
         if re.fullmatch(r'20\d\d-\d\d-\d\d',when):
             x['date']=when
             info=sources[x['parent']]
+            if 'arch' in info:x['architecture']=info['arch']
             if 'kvbytes' in info:x['kvbytes']=info['kvbytes']
             if 'cap' in info:x['file']['context']=min(info['cap'],x['file'].get('context',2**24))
             by_sha[x['file']['sha']]=x
@@ -142,6 +155,7 @@ def annotate(pool):
         source=by_sha.get(x['file']['sha'])
         if source and not x["date"]:
             x.update(date=source['date'],parent=source['parent'])
+            if 'architecture' in source:x['architecture']=source['architecture']
             if 'kvbytes' in source:x['kvbytes']=source['kvbytes']
             if 'context' in source['file']:x['file']['context']=source['file']['context']
 
@@ -162,10 +176,13 @@ def frontier(pool,previous,lo,hi):
         if w['sha'] in {m['sha'] for m in SUITE['models'].values()}:continue
         slot='combo/'+w['sha']+'/'+SUITE['engine']['sha']
         if NOW-tested.get(slot,{}).get('last',0)<14*DAY:continue
-        if tested.get(slot,{}).get("state")=="retired" and previous.get("ci",{}).get("profile_revision")==1:continue
+        if tested.get(slot,{}).get("state")=="retired" and previous.get("ci",{}).get("profile_revision")==2:continue
         candidates.append(x)
     if not candidates:return
-    x=max(candidates,key=lambda x:(x["date"],x["version"]=='Q4_K_M',x['version']=='Q5_K_M',x['downloads'],-x['file']['size']))
+    # Rotate different architectures ahead of re-quantizations within the same month.
+    tested_arch={x.get("architecture",{}).get("name") for x in previous.get("pool",[]) if x.get("kind")=="weight" and
+                 tested.get('combo/'+x['file']['sha']+'/'+SUITE['engine']['sha'],{}).get('state')=='verified'}
+    x=max(candidates,key=lambda x:(x["date"][:7],x.get('architecture',{}).get('name') not in tested_arch,x["date"],x["version"]=='Q4_K_M',x['version']=='Q5_K_M',x['downloads'],-x['file']['size']))
     w=x["file"];repo=x["repo"];f=w["file"]
     return dict(id='live-'+w['sha'][:16],name=repo.split('/')[-1][:-5][:95],quant=x['version'],format='gguf',
         urls=['https://modelscope.cn/models/'+repo+'/resolve/master/'+f,'https://huggingface.co/'+repo+'/resolve/'+w['rev']+'/'+f],
@@ -218,13 +235,24 @@ def main():
         inventory[key]=entry
         if not entry:continue
         print('selected',key,entry['repo'],entry['quant'])
-        if (key=='extended' and previous.get('ci',{}).get('profile_revision')!=1) or (os.environ.get('GITHUB_EVENT_NAME')=='schedule' and key=='challenge' and not previous.get('ci',{}).get('event')=='schedule') or NOW-prior.get(key,{}).get("stamp",0)>=(3 if lo==3 else 1)*DAY:cases.append(key)
+        if (key=='extended' and previous.get('ci',{}).get('profile_revision')!=2) or (key=='challenge' and not previous.get('ci',{}).get('architecture_revision')) or NOW-prior.get(key,{}).get("stamp",0)>=(3 if lo==3 else 1)*DAY:cases.append(key)
     if build and int(build['version'][1:])>int(SUITE['engine']['version'][1:]):
         inventory['upgrade']=build
         if prior.get("upgrade",{}).get("engine")!=build["record"]["sha"] or NOW-prior.get("upgrade",{}).get("stamp",0)>7*DAY:
             cases.append("upgrade")
             if "mini" not in cases:cases.append("mini")
-    if not cases or ('mini' not in cases and previous.get('ci',{}).get('policy')!=4):cases.append('mini')
+    from adapters import match_release,FORK
+    try:
+        fork=match_release(get('https://api.github.com/repos/'+FORK+'/releases?per_page=6'))
+        if fork:
+            inventory['variant']=fork
+            gh[FORK]=dict(repo=FORK,tag=fork['record']['version'],published=fork['published'],preview=fork['preview'],platforms=['windows'])
+            recent=prior.get('variant',{})
+            if recent.get('engine')!=fork['record']['sha'] or NOW-recent.get('stamp',0)>7*DAY:
+                cases.append('variant')
+                if 'mini' not in cases:cases.append('mini')
+    except Exception as exc:print('variant unavailable',type(exc).__name__)
+    if not cases:cases.append('mini')
     print("community",len(details),"repos",len(pool),"records",inventory["sources"])
     print("tracked",len(gh),"model checks",[(k,x['state']) for k,x in models.items()],"matrix",cases)
     Path('inventory.json').write_text(json.dumps(inventory),'utf8')

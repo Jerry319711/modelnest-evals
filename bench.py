@@ -63,7 +63,7 @@ def measure(e,w):
     url="http://127.0.0.1:18706"
     ctx=2048 if w['size']>3*2**30 else 8192
     cmd=[str(exe),'-m','test.gguf','--ctx-size',str(ctx),'-ngl','0','-t','4','--no-warmup','--parallel','1','--port','18706','--host','127.0.0.1']
-    from adapters import profile,streamed_followup
+    from adapters import profile,streamed_followup,chat_body
     cmd.append('--jinja')
     if key=='glimmer30':cmd.extend(['--reasoning-budget','0'])
     with Path('server.log').open('wb') as log:
@@ -80,11 +80,11 @@ def measure(e,w):
             score=strict=0
             for q,a in [('只输出数字。13 加 24 等于多少？','37'),('Extract only the reference number. Record: blue book, reference 6127, shelf 9. Number:','6127')]:
                 data=dict(messages=[dict(role="user",content=q)],temperature=0,max_tokens=80,**options)
-                res=call(url+'/v1/chat/completions',data,160)
+                res=call(url+'/v1/chat/completions',chat_body(data),160)
                 reply=(res['choices'][0]['message'].get('content') or '').strip()
-                print("answer",repr(reply[:135]))
+                print("visible answer",reply==a,len(reply))
                 nums=re.findall(r'\d+',reply)
-                if nums and nums[-1]==a and set(nums)<=({a,'13','24'} if a=='37' else {a}) and not re.search(r'不等于|不是|not\b|incorrect',reply,re.I):score+=1
+                if '<|' not in reply and nums and nums[-1]==a and set(nums)<=({a,'13','24'} if a=='37' else {a}) and not re.search(r'不等于|不是|not\b|incorrect',reply,re.I):score+=1
                 if reply==a:strict+=1
             # Separate capability probes from the two interoperability checks.
             tasks=[('只返回一个合法 JSON 对象，键为 qty，值为整数 8。',lambda s:json.loads(s)=={'qty':8}),
@@ -94,11 +94,11 @@ def measure(e,w):
             marks=[]
             for q,grade in tasks:
                 data=dict(messages=[dict(role='user',content=q)],temperature=0,max_tokens=32,**options)
-                reply=(call(url+'/v1/chat/completions',data,160)['choices'][0]['message'].get('content') or '').strip()
+                reply=(call(url+'/v1/chat/completions',chat_body(data),160)['choices'][0]['message'].get('content') or '').strip()
                 try:marks.append(int(grade(reply)))
                 except ValueError:marks.append(0)
             print('json, sequence, chinese, python',marks)
-            passed_stream=streamed_followup(url,options) if rec['dialect']=='message-blocks' else None
+            passed_stream=streamed_followup(url,options) if rec['dialect']=='message-blocks' or key=='variant' else None
             rates=[]
             for n in range(3):
                 data=dict(prompt=str(n)+' Read the following and reply concisely. '+("Local inference on a computer. "*24),n_predict=24,ignore_eos=True,temperature=0,cache_prompt=False)
@@ -114,8 +114,11 @@ def measure(e,w):
 def run():
     if key in ['strata','basalt']:return probe()
     inventory=json.loads(Path('incoming/inventory.json').read_bytes())
-    w=inventory[key] if key in ('challenge','compact','extended') else suite['models']['mini' if key=='upgrade' else key]
-    e=inventory['upgrade']['record'] if key=='upgrade' else suite['engine']
+    w=inventory[key] if key in ('challenge','compact','extended') else suite['models']['mini' if key in ('upgrade','variant') else key]
+    e=inventory[key]['record'] if key in ('upgrade','variant') else suite['engine']
+    if key=='variant':
+        from adapters import compatible
+        if not compatible(e):raise ValueError('untrusted release')
     fetch(e['urls'],e['sha'],e['size'],Path('server.zip'))
     with zipfile.ZipFile("server.zip") as z:z.extractall('runtime')
     urls=list(reversed(w['urls']))

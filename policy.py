@@ -67,8 +67,8 @@ def evaluate(prev,inventory,results,now,run,expected):
         require(x['run']==run and x['key']==k and 0<=now-x['stamp']<3600)
         require(len(json.dumps(x))<=3000 and k in expected)
         if x['mode']=='inference':
-            e=inventory["upgrade"]["record"] if k=="upgrade" else SUITE['engine']
-            m=inventory[k] if k in ('challenge','compact','extended') else SUITE["models"]["mini" if k=="upgrade" else k]
+            e=inventory[k]["record"] if k in ("upgrade","variant") else SUITE['engine']
+            m=inventory[k] if k in ('challenge','compact','extended') else SUITE["models"]["mini" if k in ("upgrade","variant") else k]
             require(x["model"]==m["sha"] and x["engine"]==e["sha"] and valid_sample(x["sample"],e))
         tests[k]=x
     engine_checks={}
@@ -118,17 +118,28 @@ def evaluate(prev,inventory,results,now,run,expected):
     def priority(x):
         return (x['kind']=='engine',bool(x.get('date')),x.get('date',''),x['seen'],x.get('downloads',0),x['id'])
     pool=sorted(known.values(),key=priority,reverse=True)[:490]
+    # Optional profiles are a separate namespace. Legacy clients never install a new runtime family.
+    variants=[p for p in old.get('compatible',[]) if now-p['tested']<14*DAY]
     oldplans={x["model"]["sha"]:x for x in prev["tested"] if now-x['tested']<=30*DAY}
     plans=oldplans.copy()
     for k,x in results.items():
         if k in ("strata","basalt"):continue
-        e=inventory["upgrade"]["record"] if k=="upgrade" else SUITE["engine"]
-        m=inventory[k] if k in ('challenge','compact','extended') else SUITE["models"]["mini" if k=="upgrade" else k]
+        e=inventory[k]["record"] if k in ("upgrade","variant") else SUITE["engine"]
+        m=inventory[k] if k in ('challenge','compact','extended') else SUITE["models"]["mini" if k in ("upgrade","variant") else k]
         if not m:continue
         identifier='combo/'+m['sha']+'/'+e['sha']
         s=x.get("sample")
         state="ok" if s and passes(s) else "failed" if s or x.get('reason')=="ValueError" else "unknown"
         tracking[identifier]=lifecycle(tracking.get(identifier,{}),state,now,30*DAY)
+        if k=='variant':
+            from adapters import compatible
+            require(compatible(e))
+            if state!='unknown':variants=[v for v in variants if v["engine"]["repo"]!=e["repo"]]
+            base=results.get('mini',{}).get('sample',{})
+            if state=='ok' and s.get("stream") is True and base and passes(base) and valid_sample(base,SUITE['engine']):
+                variants.append(dict(model=m,engine=e,sample=s,tested=x['stamp'],preview=inventory[k]['preview'],
+                                     preferred=bool(faster(s,base) and sum(s.get('tasks',[]))>=sum(base.get('tasks',[])))))
+            continue
         if state!="ok":
             if m['sha'] in plans and plans[m['sha']]['engine']['sha']==e['sha'] and tracking[identifier]['state'] in ('retired','quarantine'):
                 plans.pop(m['sha'])
@@ -169,6 +180,6 @@ def evaluate(prev,inventory,results,now,run,expected):
     labels=dict(old.get('labels',{}))
     for k in ('challenge','compact','extended'):
         if k in results and inventory.get(k):labels[k]=inventory[k]['name']+' · '+inventory[k]['quant']
-    ci=dict(profile_revision=1,policy=4,watch=inventory.get('watch',{}),labels=labels,references=sorted(refs.values(),key=lambda x:x['date'],reverse=True)[:100],run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
+    ci=dict(architecture_revision=1,compatible=variants,profile_revision=2,policy=4,watch=inventory.get('watch',{}),labels=labels,references=sorted(refs.values(),key=lambda x:x['date'],reverse=True)[:100],run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
     return dict(schema=1,revision=max(now,prev["revision"]+1),created=now,expires=now+7*DAY,tested=approved,
         pool=pool,retired=sorted(retired)[-500:],sources=inventory['sources'],ci=ci)
