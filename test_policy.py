@@ -3,6 +3,13 @@ from policy import *
 from release import check
 
 class Acceptance(unittest.TestCase):
+    def test_versioned_withdrawal(self):
+        x=dict(engine=SUITE['engine'],model=SUITE['models']['mini'])
+        y=dict(x,engine=dict(x['engine'],version='b99999'))
+        self.assertNotEqual(slot(x),slot(y))
+        self.assertEqual(withdraw(dict(tested=[x,y],retired=[]),[x]),{slot(y)})
+        self.assertEqual(withdraw(dict(tested=[x],retired=[slot(y)]),[x,y]),set())
+
     def test_decline(self):
         ok=lifecycle({},"ok",10)
         self.assertEqual(lifecycle(ok,"unknown",11)['failures'],0)

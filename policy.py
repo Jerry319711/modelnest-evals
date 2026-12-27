@@ -42,7 +42,19 @@ def lifecycle(old,state,now,ttl=14*DAY):
     elif old.get("state")=="retired":status="retired"
     else:status="unverified"
     return dict(state=status,last=last,failures=count)
-def slot(x):return digest([x['model']['sha'],x['engine']['sha']])
+def slot(x):
+    # Version-one catalog identity includes all public recipe metadata.
+    app=dict(id='write',protocol='llama',name='写作助手',prompt='你是中文写作助手，直接完成用户的要求，只输出最终内容。')
+    return digest([app,x['engine'],x['model']])
+
+def withdraw(prev,approved):
+    old=set(prev['retired'])|{slot(x) for x in prev['tested']}
+    # Reconcile the pair-only tombstone from the first upstream-date migration.
+    pair='65a3257e3de068f2596dffc474f5c31158256f9e662da2ecc9d9b0a2ad1c5d9a'
+    if pair in old:
+        old.remove(pair)
+        old.add('b6dcde8cce1234296b1cd318ffa40ed1594265c6cfaa010958f9e24e8f12688d')
+    return old-{slot(x) for x in approved}
 def evaluate(prev,inventory,results,now,run,expected):
     require(0<=now-inventory['checked']<3600)
     require(any(s["available"] for s in inventory["sources"][:2]))
@@ -145,7 +157,7 @@ def evaluate(prev,inventory,results,now,run,expected):
         eligible.append(pair)
     approved=sorted(eligible,key=lambda z:(z.get('date',''),z['tested']),reverse=True)[:16]
     require(approved)
-    retired=(set(prev['retired'])|{slot(x) for x in prev['tested']})-{slot(x) for x in approved}
+    retired=withdraw(prev,approved)
     # Group file/engine failures by immutable pair, not by family or model title.
     tracking={k:v for k,v in tracking.items() if not k.startswith("combo/") or not v["last"] or now-v["last"]<60*DAY}
     refs={}
