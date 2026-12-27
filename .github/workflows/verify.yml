@@ -9,6 +9,7 @@ on:
   schedule:
     - cron: '17 1,7,13,19 * * *'
     - cron: '21,36,51 9 27 12 *'
+    - cron: '6,21,36,51 10 27 12 *'
 permissions:
   contents: read
 concurrency:

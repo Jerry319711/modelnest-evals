@@ -10,4 +10,8 @@ At 01:17, 07:17, 13:17 and 19:17 UTC, standard public GitHub runners query Huggi
 * An incompatible pair is quarantined on first failure and retired on the second. A pinned artifact mismatch withdraws the pairing immediately. A successful retest permits reentry. Existing local files are untouched.
 * Discovery and Windows jobs receive no signing credentials. A separate main-only job validates evidence, signs a seven-day snapshot, publishes it and reads it back. An isolated job archives the first verified snapshot of each ISO week with performance and exclusion history. Match index_sha256 against the corresponding data revision, not necessarily today's index.
 
+The signed ci.scheduler receipt records the actual last schedule event, run ID, revision, selection and inventory timestamp. A manual retry preserves that receipt. Scheduled jobs can be delayed or dropped. The client keeps expiry and rollback checks even if no scheduler runs.
+
+Model metadata contributes architecture, attention and memory estimates. The rotation favors new architecture families within a comparable release month. Server probes validate individual control tokens before using a visible-content continuation. Large CPU trials and compatible engines are optional evidence separate from the baseline. The release adapters recognize locked Windows CPU packages from ggml-org/llama.cpp, unslothai/llama.cpp and LostRuins/koboldcpp. A watch entry never authorizes a download or execution.
+
 Run policy tests from this directory with `python -m unittest test_policy` and the Python cryptography package installed. Public test code and data only.
