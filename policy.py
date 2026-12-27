@@ -169,6 +169,6 @@ def evaluate(prev,inventory,results,now,run,expected):
     labels=dict(old.get('labels',{}))
     for k in ('challenge','compact','extended'):
         if k in results and inventory.get(k):labels[k]=inventory[k]['name']+' · '+inventory[k]['quant']
-    ci=dict(policy=4,watch=inventory.get('watch',{}),labels=labels,references=sorted(refs.values(),key=lambda x:x['date'],reverse=True)[:100],run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
+    ci=dict(profile_revision=1,policy=4,watch=inventory.get('watch',{}),labels=labels,references=sorted(refs.values(),key=lambda x:x['date'],reverse=True)[:100],run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
     return dict(schema=1,revision=max(now,prev["revision"]+1),created=now,expires=now+7*DAY,tested=approved,
         pool=pool,retired=sorted(retired)[-500:],sources=inventory['sources'],ci=ci)

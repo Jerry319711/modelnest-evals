@@ -162,7 +162,7 @@ def frontier(pool,previous,lo,hi):
         if w['sha'] in {m['sha'] for m in SUITE['models'].values()}:continue
         slot='combo/'+w['sha']+'/'+SUITE['engine']['sha']
         if NOW-tested.get(slot,{}).get('last',0)<14*DAY:continue
-        if tested.get(slot,{}).get("state")=="retired":continue
+        if tested.get(slot,{}).get("state")=="retired" and previous.get("ci",{}).get("profile_revision")==1:continue
         candidates.append(x)
     if not candidates:return
     x=max(candidates,key=lambda x:(x["date"],x["version"]=='Q4_K_M',x['version']=='Q5_K_M',x['downloads'],-x['file']['size']))
@@ -218,7 +218,7 @@ def main():
         inventory[key]=entry
         if not entry:continue
         print('selected',key,entry['repo'],entry['quant'])
-        if (os.environ.get('GITHUB_EVENT_NAME')=='schedule' and key=='challenge' and not previous.get('ci',{}).get('event')=='schedule') or NOW-prior.get(key,{}).get("stamp",0)>=(3 if lo==3 else 1)*DAY:cases.append(key)
+        if (key=='extended' and previous.get('ci',{}).get('profile_revision')!=1) or (os.environ.get('GITHUB_EVENT_NAME')=='schedule' and key=='challenge' and not previous.get('ci',{}).get('event')=='schedule') or NOW-prior.get(key,{}).get("stamp",0)>=(3 if lo==3 else 1)*DAY:cases.append(key)
     if build and int(build['version'][1:])>int(SUITE['engine']['version'][1:]):
         inventory['upgrade']=build
         if prior.get("upgrade",{}).get("engine")!=build["record"]["sha"] or NOW-prior.get("upgrade",{}).get("stamp",0)>7*DAY:

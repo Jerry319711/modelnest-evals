@@ -63,10 +63,9 @@ def measure(e,w):
     url="http://127.0.0.1:18706"
     ctx=2048 if w['size']>3*2**30 else 8192
     cmd=[str(exe),'-m','test.gguf','--ctx-size',str(ctx),'-ngl','0','-t','4','--no-warmup','--parallel','1','--port','18706','--host','127.0.0.1']
-    inkling='inkling-2-mini' in w['repo'].lower()
-    kwargs=dict(reasoning_effort='none') if inkling else dict(enable_thinking=False)
-    if inkling:cmd.extend(['--jinja','--chat-template-kwargs',json.dumps(kwargs)])
-    elif key=='glimmer30':cmd.extend(['--reasoning-budget','0'])
+    from adapters import profile,streamed_followup
+    cmd.append('--jinja')
+    if key=='glimmer30':cmd.extend(['--reasoning-budget','0'])
     with Path('server.log').open('wb') as log:
         proc=subprocess.Popen(cmd,stdout=log,stderr=log,stdin=subprocess.DEVNULL)
         try:
@@ -77,9 +76,10 @@ def measure(e,w):
                 except Exception:pass
                 time.sleep(1)
             else:raise TimeoutError('startup')
+            rec,options=profile(url,call)
             score=strict=0
             for q,a in [('只输出数字。13 加 24 等于多少？','37'),('Extract only the reference number. Record: blue book, reference 6127, shelf 9. Number:','6127')]:
-                data=dict(messages=[dict(role="user",content=q)],temperature=0,max_tokens=80,chat_template_kwargs=kwargs)
+                data=dict(messages=[dict(role="user",content=q)],temperature=0,max_tokens=80,**options)
                 res=call(url+'/v1/chat/completions',data,160)
                 reply=(res['choices'][0]['message'].get('content') or '').strip()
                 print("answer",repr(reply[:135]))
@@ -93,11 +93,12 @@ def measure(e,w):
                    ('Python: what does sum(range(2, 6)) print? Return the number only.',lambda s:s=='14')]
             marks=[]
             for q,grade in tasks:
-                data=dict(messages=[dict(role='user',content=q)],temperature=0,max_tokens=32,chat_template_kwargs=kwargs)
+                data=dict(messages=[dict(role='user',content=q)],temperature=0,max_tokens=32,**options)
                 reply=(call(url+'/v1/chat/completions',data,160)['choices'][0]['message'].get('content') or '').strip()
                 try:marks.append(int(grade(reply)))
                 except ValueError:marks.append(0)
             print('json, sequence, chinese, python',marks)
+            passed_stream=streamed_followup(url,options) if rec['dialect']=='message-blocks' else None
             rates=[]
             for n in range(3):
                 data=dict(prompt=str(n)+' Read the following and reply concisely. '+("Local inference on a computer. "*24),n_predict=24,ignore_eos=True,temperature=0,cache_prompt=False)
@@ -105,7 +106,7 @@ def measure(e,w):
                 if t["predicted_n"]!=24 or t['prompt_n']<64:raise ValueError('timings')
                 rates.append([round(t[k+'_n']*1000/t[k+'_ms'],2) for k in ('prompt','predicted')])
             print("raw prefill decode",rates)
-            return dict(tasks=marks,state='passed' if score==2 else 'failed',version=e["version"],backend="cpu",threads=4,ctx=ctx,tests=2,correct=score,strict=strict,n=3,
+            return dict(adapter=rec,stream=passed_stream,tasks=marks,state='passed' if score==2 and passed_stream is not False else 'failed',version=e["version"],backend="cpu",threads=4,ctx=ctx,tests=2,correct=score,strict=strict,n=3,
                 prefill=statistics.median(x[0] for x in rates),decode=statistics.median(x[1] for x in rates))
         finally:
             proc.terminate();proc.wait(timeout=30)
