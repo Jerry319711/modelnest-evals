@@ -63,7 +63,7 @@ def measure(e,w):
     url="http://127.0.0.1:18706"
     ctx=2048 if w['size']>3*2**30 else 8192
     cmd=[str(exe),'-m','test.gguf','--ctx-size',str(ctx),'-ngl','0','-t','4','--no-warmup','--parallel','1','--port','18706','--host','127.0.0.1']
-    if key=='glimmer30':cmd.extend(['--reasoning-budget','0'])
+    if key in ('glimmer30','extended','compact','challenge'):cmd.extend(['--reasoning-budget','0'])
     with Path('server.log').open('wb') as log:
         proc=subprocess.Popen(cmd,stdout=log,stderr=log,stdin=subprocess.DEVNULL)
         try:
@@ -83,6 +83,18 @@ def measure(e,w):
                 nums=re.findall(r'\d+',reply)
                 if nums and nums[-1]==a and set(nums)<=({a,'13','24'} if a=='37' else {a}) and not re.search(r'不等于|不是|not\b|incorrect',reply,re.I):score+=1
                 if reply==a:strict+=1
+            # Separate capability probes from the two interoperability checks.
+            tasks=[('只返回一个合法 JSON 对象，键为 qty，值为整数 8。',lambda s:json.loads(s)=={'qty':8}),
+                   ('Complete the sequence 4, 8, 16, 32. Output only the next number.',lambda s:s=='64'),
+                   ('按价格从低到高，甲 70 元，乙 20 元，丙 55 元。第二便宜的是谁？只答一个字。',lambda s:s=='丙'),
+                   ('Python: what does sum(range(2, 6)) print? Return the number only.',lambda s:s=='14')]
+            marks=[]
+            for q,grade in tasks:
+                data=dict(messages=[dict(role='user',content=q)],temperature=0,max_tokens=32,chat_template_kwargs=dict(enable_thinking=False))
+                reply=(call(url+'/v1/chat/completions',data,160)['choices'][0]['message'].get('content') or '').strip()
+                try:marks.append(int(grade(reply)))
+                except ValueError:marks.append(0)
+            print('json, sequence, chinese, python',marks)
             rates=[]
             for n in range(3):
                 data=dict(prompt=str(n)+' Read the following and reply concisely. '+("Local inference on a computer. "*24),n_predict=24,ignore_eos=True,temperature=0,cache_prompt=False)
@@ -90,7 +102,7 @@ def measure(e,w):
                 if t["predicted_n"]!=24 or t['prompt_n']<64:raise ValueError('timings')
                 rates.append([round(t[k+'_n']*1000/t[k+'_ms'],2) for k in ('prompt','predicted')])
             print("raw prefill decode",rates)
-            return dict(state='passed' if score==2 else 'failed',version=e["version"],backend="cpu",threads=4,ctx=ctx,tests=2,correct=score,strict=strict,n=3,
+            return dict(tasks=marks,state='passed' if score==2 else 'failed',version=e["version"],backend="cpu",threads=4,ctx=ctx,tests=2,correct=score,strict=strict,n=3,
                 prefill=statistics.median(x[0] for x in rates),decode=statistics.median(x[1] for x in rates))
         finally:
             proc.terminate();proc.wait(timeout=30)
@@ -98,7 +110,7 @@ def measure(e,w):
 def run():
     if key in ['strata','basalt']:return probe()
     inventory=json.loads(Path('incoming/inventory.json').read_bytes())
-    w=inventory['challenge'] if key=='challenge' else suite['models']['mini' if key=='upgrade' else key]
+    w=inventory[key] if key in ('challenge','compact','extended') else suite['models']['mini' if key=='upgrade' else key]
     e=inventory['upgrade']['record'] if key=='upgrade' else suite['engine']
     fetch(e['urls'],e['sha'],e['size'],Path('server.zip'))
     with zipfile.ZipFile("server.zip") as z:z.extractall('runtime')

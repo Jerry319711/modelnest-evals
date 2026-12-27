@@ -6,7 +6,7 @@ SUITE=json.loads(Path("suite.json").read_bytes())
 NOW=int(time.time())
 DAY=86400
 OWNERS={'openbmb','qwen','google','microsoft','ibm-granite','huggingfacetb','liquidai','mistralai','deepseek-ai','unsloth','bartowski','lmstudio-community','openai','nvidia','ista-daslab'}
-BLOCK=re.compile(r'embed|rerank|draft|vision|clip|guard|mmproj|music|audio|uncensored|abliterat|mtp|whisper|base\b|dflash|[-_]vl[-_]|diffusion|image|ocr|dspark|ngram|flash[-_]next',re.I)
+BLOCK=re.compile(r'embed|rerank|draft|vision|clip|guard|mmproj|music|audio|uncensored|abliterat|mtp|whisper|base\b|dflash|[-_]vl[-_]|diffusion|image|ocr|dspark|ngram|speech|parser|ground|medai|[-_]v[-_]|whisper|wav2|sideload|radiance|decision|flux|sdxl|heretic|tts|abliterat|draft|[-_]vl[-_]|[-_]v[-_]|[-_]base\b',re.I)
 LICENSE={'apache-2.0','mit','bsd-3-clause','bsd-2-clause','isc'}
 def digest(obj):return hashlib.sha256(json.dumps(obj,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 def get(url):
@@ -54,6 +54,8 @@ def weights(row):
     parent=card.get('base_model') or ''
     if isinstance(parent,list):parent=parent[0] if len(parent)==1 else ''
     if not isinstance(parent,str) or not re.fullmatch(r'[\w.-]+/[\w.-]+',parent) or '..' in parent:parent=''
+    if not parent and hf and repo.split('/')[0].lower() not in ('unsloth','bartowski','lmstudio-community','ista-daslab'):
+        parent=re.sub(r'[-_.]gguf$','',repo,flags=re.I)
     created=str(data.get('createdAt') or row['date'])[:10]
     found=[]
     for item in files:
@@ -106,20 +108,6 @@ def group(items,fn):
             except Exception as e:print("missing",jobs[job],type(e).__name__,getattr(e,'code',''))
     return out
 
-def challenge(pool,prior):
-    history=prior.get('ci',{})
-    seen={k.split('/')[1] for k in history.get('tracking',{}) if k.startswith('combo/')}
-    if history.get('policy')!=2:seen=set()
-    models=[x for x in pool if x['kind']=='weight' and x['site']=='hf' and x['file']['size']<=3*2**30 and
-        x['repo'].split('/')[0].lower() in {'qwen','openbmb','microsoft','ibm-granite','liquidai','huggingfacetb','deepseek-ai'} and
-        x['file']['sha'] not in {m['sha'] for m in SUITE['models'].values()} and x['file'].get("context",8192)>=8192]
-    if not models:return
-    x=max(models,key=lambda x:(x["file"]["sha"] not in seen,x["date"],x["version"]=='Q4_K_M',x["downloads"]))
-    w=x["file"];repo=x["repo"];f=w["file"]
-    return dict(id='live-'+w['sha'][:16],name=repo.split('/')[-1][:-5][:95],quant=x['version'],format='gguf',
-        urls=['https://modelscope.cn/models/'+repo+'/resolve/master/'+f,'https://huggingface.co/'+repo+'/resolve/'+w['rev']+'/'+f],
-        **{k:w[k] for k in ('file','license','repo','size','sha','rev')})
-
 def origin(repo):
     data=get('https://huggingface.co/api/models/'+repo)
     if data['id'].casefold()!=repo.casefold():return {}
@@ -139,6 +127,32 @@ def annotate(pool):
         if source and not x["date"]:
             x.update(date=source['date'],parent=source['parent'])
 
+def frontier(pool,previous,lo,hi):
+    # Give every resource tier a chance. Recency precedes popularity and rotation.
+    from policy import valid_file
+    from datetime import datetime,timezone
+    boundary=datetime.fromtimestamp(NOW-365*DAY,timezone.utc).date().isoformat()
+    tested=previous.get('ci',{}).get('tracking',{})
+    trust={'qwen','openbmb','microsoft','ibm-granite','liquidai','huggingfacetb','deepseek-ai','google','thinkingmachines','meta-models','mistralai'}
+    candidates=[]
+    for x in pool:
+        if x.get('kind')!='weight' or x['site']!='hf' or not valid_file(x):continue
+        w=x['file']
+        if x.get('parent','').split('/')[0].lower() not in trust or not boundary<=x['date']<=time.strftime('%Y-%m-%d',time.gmtime(NOW)):continue
+        if not lo*2**30<w['size']<=hi*2**30 or w.get('context',0)<8192:continue
+        if x['version'] not in ('Q4_K_M','Q5_K_M','Q6_K','Q8_0') and hi<=3:continue
+        if w['sha'] in {m['sha'] for m in SUITE['models'].values()}:continue
+        slot='combo/'+w['sha']+'/'+SUITE['engine']['sha']
+        if NOW-tested.get(slot,{}).get('last',0)<14*DAY:continue
+        if tested.get(slot,{}).get("state")=="retired":continue
+        candidates.append(x)
+    if not candidates:return
+    x=max(candidates,key=lambda x:(x["date"],x["version"]=='Q4_K_M',x['version']=='Q5_K_M',x['downloads'],-x['file']['size']))
+    w=x["file"];repo=x["repo"];f=w["file"]
+    return dict(id='live-'+w['sha'][:16],name=repo.split('/')[-1][:-5][:95],quant=x['version'],format='gguf',
+        urls=['https://modelscope.cn/models/'+repo+'/resolve/master/'+f,'https://huggingface.co/'+repo+'/resolve/'+w['rev']+'/'+f],
+        **{k:w[k] for k in ('file','license','repo','size','sha','rev')})
+
 def main():
     previous=get("https://raw.githubusercontent.com/Jerry319711/modelnest-catalog/main/index.json?t="+str(NOW))['doc']
     gh=group(SUITE['projects'],release)
@@ -153,6 +167,8 @@ def main():
     inventory=dict(checked=NOW,projects=gh,artifacts=models,pool=sorted(pool.values(),key=lambda x:x.get('date',''),reverse=True)[:900],
         sources=[dict(source=label,last=NOW,available=any(s==site and entries for (s,_),entries in details.items())) for site,label in [('hf','Hugging Face'),('ms','魔搭')]]
             +[dict(source='GitHub',last=NOW,available=bool(gh)),dict(source='ggml-org/llama.cpp',last=NOW,available=bool(build))])
+    import signals
+    inventory['references']=signals.collect()
     prior=previous.get("ci",{}).get("tests",{})
     cases=[]
     for k in ["mini","qwen","strata","basalt","q8","q14","mini15","glimmer30"]:
@@ -160,14 +176,18 @@ def main():
         due=7*DAY if k in ("glimmer30","mini15","q8") else DAY
         repo={"strata":"Niko1221/Strata","basalt":"jesdga95/basalt"}.get(k)
         if (k=='mini15' and not prior.get('glimmer30')) or NOW-last.get("stamp",0)>=due or (repo and gh.get(repo,{}).get('tag')!=last.get('tag')):cases.append(k)
-    inventory["challenge"]=challenge(inventory["pool"],previous)
-    if inventory["challenge"] and (previous.get("ci",{}).get("policy")!=2 or NOW-prior.get("challenge",{}).get("stamp",0)>=DAY):cases.append("challenge")
+    for key,lo,hi in [('compact',0,1),('challenge',1,3),('extended',3,10.25)]:
+        entry=frontier(inventory['pool'],previous,lo,hi)
+        inventory[key]=entry
+        if not entry:continue
+        print('selected',key,entry['repo'],entry['quant'])
+        if previous.get('ci',{}).get("policy")!=3 or NOW-prior.get(key,{}).get("stamp",0)>=(3 if lo==3 else 1)*DAY:cases.append(key)
     if build and int(build['version'][1:])>int(SUITE['engine']['version'][1:]):
         inventory['upgrade']=build
         if prior.get("upgrade",{}).get("engine")!=build["record"]["sha"] or NOW-prior.get("upgrade",{}).get("stamp",0)>7*DAY:
             cases.append("upgrade")
             if "mini" not in cases:cases.append("mini")
-    if not cases:cases.append('mini')
+    if not cases or (previous.get('ci',{}).get('policy')!=3 and 'mini' not in cases):cases.append('mini')
     print("community",len(details),"repos",len(pool),"records",inventory["sources"])
     print("tracked",len(gh),"model checks",[(k,x['state']) for k,x in models.items()],"matrix",cases)
     Path('inventory.json').write_text(json.dumps(inventory),'utf8')

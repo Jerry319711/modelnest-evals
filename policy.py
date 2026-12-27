@@ -15,7 +15,7 @@ def valid_file(x):
           and re.fullmatch(r'[\w.-]+\.gguf',name,re.I) and not re.search(r'-\d+-of-',name)
           and f['site']==x['site'] and f['site'] in ('hf','ms') and f['license'].lower() in LICENSE
           and re.fullmatch('[0-9a-f]{40}',f['rev']) and re.fullmatch('[0-9a-f]{64}',f['sha'])
-          and type(f['size'])==int and 0<f['size']<2**38 and re.fullmatch('IQ3_XXS|Q[45]_K_M|Q[68]_0',x['version']))
+          and type(f['size'])==int and 0<f['size']<2**38 and re.fullmatch('IQ[34]_(?:XXS|XS|S|M|NL)|Q[345]_K_[SM]|Q6_K|Q8_0',x['version']))
     except Exception:return False
 
 def valid_engine(e):
@@ -26,6 +26,7 @@ def valid_engine(e):
         and re.fullmatch('[a-f0-9]{64}',e['sha']) and 2**20<e['size']<220*2**20)
 def valid_sample(s,e):
     return (s['version']==e['version'] and s['backend']=='cpu' and s['ctx'] in (2048,8192)
+        and ('tasks' not in s or (len(s['tasks'])==4 and all(type(t)==int and t in (0,1) for t in s['tasks'])))
         and s['threads']==4 and s['n']==3 and s['tests']==2 and 0<=s['strict']<=s['correct']<=2
         and all(type(s[k]) in (float,int) and 0<s[k]<1e6 for k in ('decode','prefill')))
 def passes(s):return s['correct']==2 and s['state']=='passed'
@@ -55,7 +56,7 @@ def evaluate(prev,inventory,results,now,run,expected):
         require(len(json.dumps(x))<=3000 and k in expected)
         if x['mode']=='inference':
             e=inventory["upgrade"]["record"] if k=="upgrade" else SUITE['engine']
-            m=inventory["challenge"] if k=="challenge" else SUITE["models"]["mini" if k=="upgrade" else k]
+            m=inventory[k] if k in ('challenge','compact','extended') else SUITE["models"]["mini" if k=="upgrade" else k]
             require(x["model"]==m["sha"] and x["engine"]==e["sha"] and valid_sample(x["sample"],e))
         tests[k]=x
     engine_checks={}
@@ -100,13 +101,16 @@ def evaluate(prev,inventory,results,now,run,expected):
         row=dict(kind='weight',id=uid,site='hf',file=w,repo=m['repo'],version=m['quant'],downloads=0,
                  likes=0,date='',record=None,status='active',seen=x['stamp'])
         if valid_file(row):known[uid]=row
-    pool=sorted(known.values(),key=lambda v:v['seen'],reverse=True)[:360]
+    dates={x["file"]["sha"]:x["date"] for x in inventory['pool'] if x.get("kind")=="weight" and x.get("date")}
+    def priority(x):
+        return (x['kind']=='engine',bool(x.get('date')),x.get('date',''),x['seen'],x.get('downloads',0),x['id'])
+    pool=sorted(known.values(),key=priority,reverse=True)[:520]
     oldplans={x["model"]["sha"]:x for x in prev["tested"] if now-x['tested']<=30*DAY}
     plans=oldplans.copy()
     for k,x in results.items():
         if k in ("strata","basalt"):continue
         e=inventory["upgrade"]["record"] if k=="upgrade" else SUITE["engine"]
-        m=inventory["challenge"] if k=="challenge" else SUITE["models"]["mini" if k=="upgrade" else k]
+        m=inventory[k] if k in ('challenge','compact','extended') else SUITE["models"]["mini" if k=="upgrade" else k]
         if not m:continue
         identifier='combo/'+m['sha']+'/'+e['sha']
         s=x.get("sample")
@@ -116,8 +120,9 @@ def evaluate(prev,inventory,results,now,run,expected):
             if m['sha'] in plans and plans[m['sha']]['engine']['sha']==e['sha'] and tracking[identifier]['state'] in ('retired','quarantine'):
                 plans.pop(m['sha'])
             continue
-        if k not in ("mini","qwen","challenge","upgrade"):continue
-        if k=='challenge':
+        if k not in ("mini","qwen","challenge","compact","upgrade"):continue
+        if k in ('challenge','compact'):
+            if sum(s.get('tasks',[]))<2:continue
             if not any(valid_file(row) and row['file']['sha']==m['sha'] for row in inventory['pool'] if row['kind']=='weight'):continue
             if m["size"]>3*1024**3 or not re.search(r'[._-]'+m["quant"]+r'\.gguf$',m['file'],re.I):continue
         if k=='upgrade':
@@ -125,11 +130,29 @@ def evaluate(prev,inventory,results,now,run,expected):
         current=plans.get(m['sha'])
         if current and int(current["engine"]["version"][1:])>int(e["version"][1:]):continue
         plans[m['sha']]=dict(model=m,engine=e,sample=s,tested=x['stamp'],preview=(inventory["upgrade"]["preview"] if k=="upgrade" else True))
-    approved=sorted(plans.values(),key=lambda z:z['tested'],reverse=True)[:16]
+    # Age belongs to the upstream base, never the GGUF upload or benchmark.
+    import datetime
+    cutoff=datetime.datetime.fromtimestamp(max(0,now-365*DAY),datetime.timezone.utc).date().isoformat()
+    eligible=[]
+    for sha,pair in plans.items():
+        date=dates.get(sha) or pair.get('date','')
+        if date:pair=dict(pair,date=date)
+        if sha not in (SUITE['models']['mini']['sha'],SUITE['models']['qwen']['sha']) and (not date or date<cutoff):continue
+        eligible.append(pair)
+    approved=sorted(eligible,key=lambda z:(z.get('date',''),z['tested']),reverse=True)[:16]
     require(approved)
     retired=(set(prev['retired'])|{slot(x) for x in prev['tested']})-{slot(x) for x in approved}
     # Group file/engine failures by immutable pair, not by family or model title.
     tracking={k:v for k,v in tracking.items() if not k.startswith("combo/") or not v["last"] or now-v["last"]<60*DAY}
-    ci=dict(policy=2,run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
+    refs={}
+    for x in old.get('references',[])+inventory.get('references',[]):
+        if not 0<=now-x['checked']<14*DAY:continue
+        if not re.fullmatch('https://(github.com|gist.github.com|eth-lab.com)/[A-Za-z0-9_./-]+',x['url']):continue
+        if not (0<x['decode']<100000 and 0<x['prefill']<1000000):continue
+        refs[(x['engine'],x['family'],x['gpu'],x['gb'],x['quant'],x['tag'],x['context'])]=x
+    labels=dict(old.get('labels',{}))
+    for k in ('challenge','compact','extended'):
+        if k in results and inventory.get(k):labels[k]=inventory[k]['name']+' · '+inventory[k]['quant']
+    ci=dict(policy=3,labels=labels,references=sorted(refs.values(),key=lambda x:x['date'],reverse=True)[:100],run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
     return dict(schema=1,revision=max(now,prev["revision"]+1),created=now,expires=now+7*DAY,tested=approved,
         pool=pool,retired=sorted(retired)[-500:],sources=inventory['sources'],ci=ci)
