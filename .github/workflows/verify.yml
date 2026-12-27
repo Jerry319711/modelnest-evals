@@ -1,6 +1,11 @@
 name: ModelNest integration tests
 on:
   workflow_dispatch:
+    inputs:
+      survey:
+        description: Only inspect public inventory without signing
+        type: boolean
+        default: false
   schedule:
     - cron: '17 1,7,13,19 * * *'
 permissions:
@@ -28,6 +33,7 @@ jobs:
           path: inventory.json
           retention-days: 2
   verify:
+    if: inputs.survey != true
     needs: inventory
     strategy:
       fail-fast: false

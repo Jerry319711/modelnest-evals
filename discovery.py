@@ -20,6 +20,9 @@ def get(url):
 
 def community(site,sort):
     search=""
+    if sort.startswith("owner-"):
+        search="&author="+sort[6:]
+        sort='createdAt'
     if sort.startswith("size-"):
         search="&search="+sort[5:]
         sort='downloads'
@@ -33,8 +36,8 @@ def community(site,sort):
         if not re.fullmatch(r'[\w.-]+/[\w.-]+',repo) or '..' in repo or repo.split('/')[0].lower() not in OWNERS:continue
         if 'gguf' not in repo.lower() or BLOCK.search(repo) or x.get('gated') or x.get('private'):continue
         out.append(dict(repo=repo,site=site,likes=int(x.get("likes") or 0),downloads=int(x.get("downloads") or 0),
-            date=str(x.get('lastModified') or x.get('last_modified') or '')[:10],license=x.get("license")))
-    return out[:10]
+            date=str(x.get('createdAt') or x.get('created_at') or '')[:10],license=x.get("license")))
+    return out[:(7 if search.startswith("&author=") else 10)]
 
 def weights(row):
     repo=row['repo'];site=row['site'];hf=site=="hf"
@@ -47,6 +50,11 @@ def weights(row):
         files=data['Data']['Files'];license=row["license"]
     license=str(license).lower()
     if license not in LICENSE:return []
+    card=data.get('cardData') or {}
+    parent=card.get('base_model') or ''
+    if isinstance(parent,list):parent=parent[0] if len(parent)==1 else ''
+    if not isinstance(parent,str) or not re.fullmatch(r'[\w.-]+/[\w.-]+',parent) or '..' in parent:parent=''
+    created=str(data.get('createdAt') or row['date'])[:10]
     found=[]
     for item in files:
         if hf:
@@ -54,14 +62,14 @@ def weights(row):
         else:
             file=item.get('Path');sha=item.get('Sha256');size=item.get('Size');rev=item.get('Revision')
         if not file or not re.fullmatch(r'[\w.-]+\.gguf',file,re.I) or ".." in file or BLOCK.search(file) or '-of-' in file:continue
-        quant=re.search(r'(?:[-_.])(Q[45]_K_M|Q[68]_0)\.gguf$',file,re.I)
+        quant=re.search(r'(?:[-_.])(IQ[34]_(?:XXS|XS|S|M|NL)|Q[345]_K_[SM]|Q6_K|Q8_0)\.gguf$',file,re.I)
         if not quant or not re.fullmatch('[a-f0-9]{64}',sha or '') or not re.fullmatch('[a-f0-9]{40}',rev or ''):continue
         if not isinstance(size,int) or not 100*2**20<size<160*2**30:continue
         w=dict(site=site,repo=repo,file=file,rev=rev,sha=sha,size=size,license=license)
         context=(data.get("gguf") or {}).get("context_length")
         if type(context)==int and 512<=context<=2**24:w['context']=context
         found.append(dict(kind='weight',id=digest(['weight',site,repo,sha]),file=w,repo=repo,site=site,version=quant[1].upper(),
-           downloads=row["downloads"],likes=row["likes"],date=row["date"],record=None,status='active',seen=NOW))
+           downloads=row["downloads"],likes=row["likes"],date='',parent=parent,uploaded=created,record=None,status='active',seen=NOW))
     return found
 
 def release(repo):
@@ -112,17 +120,37 @@ def challenge(pool,prior):
         urls=['https://modelscope.cn/models/'+repo+'/resolve/master/'+f,'https://huggingface.co/'+repo+'/resolve/'+w['rev']+'/'+f],
         **{k:w[k] for k in ('file','license','repo','size','sha','rev')})
 
+def origin(repo):
+    data=get('https://huggingface.co/api/models/'+repo)
+    if data['id'].casefold()!=repo.casefold():return {}
+    return dict(date=data.get('createdAt','')[:10],downloads=data.get('downloads',0))
+
+def annotate(pool):
+    parents={x['parent'] for x in pool.values() if x['parent']}
+    sources=group(sorted(parents)[:95],origin)
+    by_sha={}
+    for x in pool.values():
+        when=sources.get(x['parent'],{}).get('date','')
+        if re.fullmatch(r'20\d\d-\d\d-\d\d',when):
+            x['date']=when
+            by_sha[x['file']['sha']]=x
+    for x in pool.values():
+        source=by_sha.get(x['file']['sha'])
+        if source and not x["date"]:
+            x.update(date=source['date'],parent=source['parent'])
+
 def main():
     previous=get("https://raw.githubusercontent.com/Jerry319711/modelnest-catalog/main/index.json?t="+str(NOW))['doc']
     gh=group(SUITE['projects'],release)
-    hubs=group([(s,o) for s in ('hf','ms') for o in ('downloads','lastModified','likes')]+[('hf','size-1B'),('hf','size-0.5B'),('hf','size-1.5B')],lambda p:community(*p))
+    hubs=group([(s,o) for s in ('hf','ms') for o in ('downloads','lastModified','likes')]+[('hf',s) for s in ['createdAt','trendingScore','size-1B','size-2B','size-4B','size-Flash','size-Inkling','size-35B']]+[('hf','owner-'+author) for author in ('Qwen','unsloth','bartowski','OpenBMB','lmstudio-community','LiquidAI','microsoft','HuggingFaceTB','ibm-granite','ggml-org','deepseek-ai')],lambda p:community(*p))
     repos={(x['site'],x['repo']):x for page in hubs.values() for x in page}
     details=group(repos,lambda k:weights(repos[k]))
     pool={x['id']:x for files in details.values() for x in files}
+    annotate(pool)
     models=group(['strata','basalt','qwen4','mistral5','gemma'],attestation)
     build=gh.get('ggml-org/llama.cpp',{}).pop('build',None)
     if build:pool[build['id']]=build
-    inventory=dict(checked=NOW,projects=gh,artifacts=models,pool=list(pool.values())[:220],
+    inventory=dict(checked=NOW,projects=gh,artifacts=models,pool=sorted(pool.values(),key=lambda x:x.get('date',''),reverse=True)[:900],
         sources=[dict(source=label,last=NOW,available=any(s==site and entries for (s,_),entries in details.items())) for site,label in [('hf','Hugging Face'),('ms','魔搭')]]
             +[dict(source='GitHub',last=NOW,available=bool(gh)),dict(source='ggml-org/llama.cpp',last=NOW,available=bool(build))])
     prior=previous.get("ci",{}).get("tests",{})
