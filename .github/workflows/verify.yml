@@ -1,0 +1,21 @@
+name: Runtime compatibility
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - name: Inspect standard runner and official Windows distributions
+        shell: python
+        run: |
+          import urllib.request as u,json,zipfile,hashlib,io,shutil,re,os,subprocess,time
+          print("clock",int(time.time()),"cores",os.cpu_count(),"bytes",shutil.disk_usage(".").free,flush=True)
+          for repo,pattern in [("Niko1221/Strata","strata-control-.*windows.*zip"),("jesdga95/basalt","basalt-.*windows-x64.zip")]:
+              r=json.load(u.urlopen("https://api.github.com/repos/"+repo+"/releases/latest",timeout=30))
+              f=next(i for i in r["assets"] if re.fullmatch(pattern,i["name"]))
+              b=u.urlopen(f["browser_download_url"],timeout=90).read()
+              assert f["digest"]=="sha256:"+hashlib.sha256(b).hexdigest()
+              z=zipfile.ZipFile(io.BytesIO(b))
+              print(repo,f["name"],len(b),len(z.namelist()),[p for p in z.namelist() if p.lower().endswith((".exe","__main__.py","server.py"))][:19],flush=True)
