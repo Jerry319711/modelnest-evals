@@ -101,10 +101,11 @@ def evaluate(prev,inventory,results,now,run,expected):
         row=dict(kind='weight',id=uid,site='hf',file=w,repo=m['repo'],version=m['quant'],downloads=0,
                  likes=0,date='',record=None,status='active',seen=x['stamp'])
         if valid_file(row):known[uid]=row
-    dates={x["file"]["sha"]:x["date"] for x in inventory['pool'] if x.get("kind")=="weight" and x.get("date")}
+    profiles={x["file"]["sha"]:x for x in inventory["pool"] if x.get("kind")=="weight" and x.get("date") and valid_file(x)}
+    dates={k:v["date"] for k,v in profiles.items()}
     def priority(x):
         return (x['kind']=='engine',bool(x.get('date')),x.get('date',''),x['seen'],x.get('downloads',0),x['id'])
-    pool=sorted(known.values(),key=priority,reverse=True)[:520]
+    pool=sorted(known.values(),key=priority,reverse=True)[:490]
     oldplans={x["model"]["sha"]:x for x in prev["tested"] if now-x['tested']<=30*DAY}
     plans=oldplans.copy()
     for k,x in results.items():
@@ -137,6 +138,9 @@ def evaluate(prev,inventory,results,now,run,expected):
     for sha,pair in plans.items():
         date=dates.get(sha) or pair.get('date','')
         if date:pair=dict(pair,date=date)
+        if sha in profiles:
+            row=profiles[sha]
+            pair=dict(pair,kvbytes=row.get('kvbytes'),context=row['file'].get('context'))
         if sha not in (SUITE['models']['mini']['sha'],SUITE['models']['qwen']['sha']) and (not date or date<cutoff):continue
         eligible.append(pair)
     approved=sorted(eligible,key=lambda z:(z.get('date',''),z['tested']),reverse=True)[:16]
@@ -153,6 +157,6 @@ def evaluate(prev,inventory,results,now,run,expected):
     labels=dict(old.get('labels',{}))
     for k in ('challenge','compact','extended'):
         if k in results and inventory.get(k):labels[k]=inventory[k]['name']+' · '+inventory[k]['quant']
-    ci=dict(policy=3,labels=labels,references=sorted(refs.values(),key=lambda x:x['date'],reverse=True)[:100],run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
+    ci=dict(policy=4,watch=inventory.get('watch',{}),labels=labels,references=sorted(refs.values(),key=lambda x:x['date'],reverse=True)[:100],run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
     return dict(schema=1,revision=max(now,prev["revision"]+1),created=now,expires=now+7*DAY,tested=approved,
         pool=pool,retired=sorted(retired)[-500:],sources=inventory['sources'],ci=ci)

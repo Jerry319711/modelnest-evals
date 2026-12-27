@@ -11,7 +11,7 @@ LICENSE={'apache-2.0','mit','bsd-3-clause','bsd-2-clause','isc'}
 def digest(obj):return hashlib.sha256(json.dumps(obj,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 def get(url):
     headers={'User-Agent':'ModelNest-integration/1'}
-    if url.startswith('https://api.github.com/'):
+    if url.startswith('https://api.github.com/') and not url.startswith('https://api.github.com/gists/'):
         headers['Authorization']='Bearer '+os.environ['GH_TOKEN']
     req=u.Request(url)
     for k,v in headers.items():req.add_unredirected_header(k,v)
@@ -111,7 +111,20 @@ def group(items,fn):
 def origin(repo):
     data=get('https://huggingface.co/api/models/'+repo)
     if data['id'].casefold()!=repo.casefold():return {}
-    return dict(date=data.get('createdAt','')[:10],downloads=data.get('downloads',0))
+    info=dict(date=data.get('createdAt','')[:10],downloads=data.get('downloads',0))
+    # Read only data, never run repository code. Bound FP16 KV with full attention on every layer.
+    try:
+        cfg=get('https://huggingface.co/'+repo+'/resolve/'+data['sha']+'/config.json')
+        cfg=cfg.get('text_config') or cfg
+        layers=cfg['num_hidden_layers'];heads=cfg['num_attention_heads']
+        width=cfg.get('head_dim') or cfg['hidden_size']//heads
+        n=cfg.get('num_key_value_heads') or heads
+        b=4*layers*width*n
+        if type(b)==int and 8192<=b<=4194304 and not cfg.get('kv_lora_rank'):info['kvbytes']=b
+        cap=cfg.get('max_position_embeddings')
+        if type(cap)==int and 2048<=cap<=2**24:info['cap']=cap
+    except Exception:pass
+    return info
 
 def annotate(pool):
     parents={x['parent'] for x in pool.values() if x['parent']}
@@ -121,11 +134,16 @@ def annotate(pool):
         when=sources.get(x['parent'],{}).get('date','')
         if re.fullmatch(r'20\d\d-\d\d-\d\d',when):
             x['date']=when
+            info=sources[x['parent']]
+            if 'kvbytes' in info:x['kvbytes']=info['kvbytes']
+            if 'cap' in info:x['file']['context']=min(info['cap'],x['file'].get('context',2**24))
             by_sha[x['file']['sha']]=x
     for x in pool.values():
         source=by_sha.get(x['file']['sha'])
         if source and not x["date"]:
             x.update(date=source['date'],parent=source['parent'])
+            if 'kvbytes' in source:x['kvbytes']=source['kvbytes']
+            if 'context' in source['file']:x['file']['context']=source['file']['context']
 
 def frontier(pool,previous,lo,hi):
     # Give every resource tier a chance. Recency precedes popularity and rotation.
@@ -153,6 +171,23 @@ def frontier(pool,previous,lo,hi):
         urls=['https://modelscope.cn/models/'+repo+'/resolve/master/'+f,'https://huggingface.co/'+repo+'/resolve/'+w['rev']+'/'+f],
         **{k:w[k] for k in ('file','license','repo','size','sha','rev')})
 
+def engine_watch(known):
+    # New projects stay metadata-only until an adapter verifies their release and platform.
+    result=[]
+    for topic in ('llm-inference','local-llm'):
+        try:
+            q=parse.quote('topic:'+topic+' stars:>300 archived:false fork:false')
+            rows=get('https://api.github.com/search/repositories?sort=updated&order=desc&per_page=40&q='+q)
+            for x in rows['items']:
+                repo=x['full_name']
+                if repo in known or not re.fullmatch(r'[\w.-]+/[\w.-]+',repo):continue
+                if not re.search(r'inference|serving|inference engine|runtime|llm server',x.get('description') or '',re.I):continue
+                if (x.get('license') or {}).get('spdx_id') not in ('Apache-2.0','BSD-3-Clause','MIT'):continue
+                result.append(repo)
+        except Exception:continue
+    updates=group(list(dict.fromkeys(result))[:7],release)
+    return {k:v for k,v in updates.items() if v.get('published')}
+
 def main():
     previous=get("https://raw.githubusercontent.com/Jerry319711/modelnest-catalog/main/index.json?t="+str(NOW))['doc']
     gh=group(SUITE['projects'],release)
@@ -169,6 +204,8 @@ def main():
             +[dict(source='GitHub',last=NOW,available=bool(gh)),dict(source='ggml-org/llama.cpp',last=NOW,available=bool(build))])
     import signals
     inventory['references']=signals.collect()
+    inventory['watch']=engine_watch(gh)
+    print('new release watch',list(inventory['watch']))
     prior=previous.get("ci",{}).get("tests",{})
     cases=[]
     for k in ["mini","qwen","strata","basalt","q8","q14","mini15","glimmer30"]:
@@ -181,13 +218,13 @@ def main():
         inventory[key]=entry
         if not entry:continue
         print('selected',key,entry['repo'],entry['quant'])
-        if previous.get('ci',{}).get("policy")!=3 or NOW-prior.get(key,{}).get("stamp",0)>=(3 if lo==3 else 1)*DAY:cases.append(key)
+        if (key=="extended" and previous.get('ci',{}).get('policy')!=4) or NOW-prior.get(key,{}).get("stamp",0)>=(3 if lo==3 else 1)*DAY:cases.append(key)
     if build and int(build['version'][1:])>int(SUITE['engine']['version'][1:]):
         inventory['upgrade']=build
         if prior.get("upgrade",{}).get("engine")!=build["record"]["sha"] or NOW-prior.get("upgrade",{}).get("stamp",0)>7*DAY:
             cases.append("upgrade")
             if "mini" not in cases:cases.append("mini")
-    if not cases or (previous.get('ci',{}).get('policy')!=3 and 'mini' not in cases):cases.append('mini')
+    if not cases or ('mini' not in cases and previous.get('ci',{}).get('policy')!=4):cases.append('mini')
     print("community",len(details),"repos",len(pool),"records",inventory["sources"])
     print("tracked",len(gh),"model checks",[(k,x['state']) for k,x in models.items()],"matrix",cases)
     Path('inventory.json').write_text(json.dumps(inventory),'utf8')

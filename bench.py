@@ -63,7 +63,10 @@ def measure(e,w):
     url="http://127.0.0.1:18706"
     ctx=2048 if w['size']>3*2**30 else 8192
     cmd=[str(exe),'-m','test.gguf','--ctx-size',str(ctx),'-ngl','0','-t','4','--no-warmup','--parallel','1','--port','18706','--host','127.0.0.1']
-    if key in ('glimmer30','extended','compact','challenge'):cmd.extend(['--reasoning-budget','0'])
+    inkling='inkling-2-mini' in w['repo'].lower()
+    kwargs=dict(reasoning_effort='none') if inkling else dict(enable_thinking=False)
+    if inkling:cmd.extend(['--jinja','--chat-template-kwargs',json.dumps(kwargs)])
+    elif key=='glimmer30':cmd.extend(['--reasoning-budget','0'])
     with Path('server.log').open('wb') as log:
         proc=subprocess.Popen(cmd,stdout=log,stderr=log,stdin=subprocess.DEVNULL)
         try:
@@ -76,7 +79,7 @@ def measure(e,w):
             else:raise TimeoutError('startup')
             score=strict=0
             for q,a in [('只输出数字。13 加 24 等于多少？','37'),('Extract only the reference number. Record: blue book, reference 6127, shelf 9. Number:','6127')]:
-                data=dict(messages=[dict(role="user",content=q)],temperature=0,max_tokens=80,chat_template_kwargs=dict(enable_thinking=False))
+                data=dict(messages=[dict(role="user",content=q)],temperature=0,max_tokens=80,chat_template_kwargs=kwargs)
                 res=call(url+'/v1/chat/completions',data,160)
                 reply=(res['choices'][0]['message'].get('content') or '').strip()
                 print("answer",repr(reply[:135]))
@@ -90,7 +93,7 @@ def measure(e,w):
                    ('Python: what does sum(range(2, 6)) print? Return the number only.',lambda s:s=='14')]
             marks=[]
             for q,grade in tasks:
-                data=dict(messages=[dict(role='user',content=q)],temperature=0,max_tokens=32,chat_template_kwargs=dict(enable_thinking=False))
+                data=dict(messages=[dict(role='user',content=q)],temperature=0,max_tokens=32,chat_template_kwargs=kwargs)
                 reply=(call(url+'/v1/chat/completions',data,160)['choices'][0]['message'].get('content') or '').strip()
                 try:marks.append(int(grade(reply)))
                 except ValueError:marks.append(0)
