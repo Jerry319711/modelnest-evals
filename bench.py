@@ -49,7 +49,7 @@ def probe():
         print([str(p) for p in root.iterdir()][:24])
         print([str(p) for p in root.rglob('__main__.py') if 'python' not in str(p)][:12])
         exe=next(root.rglob('python.exe'))
-        commands=[[str(exe),'-I','-c','import sys,ssl,sqlite3;print(sys.version)'],[str(exe),'-m','strata','--help']]
+        commands=[[str(exe),'-I','-c','import sys,ssl,sqlite3;print(sys.version)'],[str(exe),'-c',"import sys,runpy;sys.path.insert(0,'runtime');runpy.run_path('runtime/strata.py',run_name='__main__')",'--help']]
     rec.update(mode='compatibility',inference=False,hardware='no-nvidia',checks=[])
     for c in commands:
         try:
@@ -62,7 +62,7 @@ def measure(e,w):
     exe=next(Path('runtime').rglob('llama-server.exe'))
     url="http://127.0.0.1:18706"
     ctx=2048 if w['size']>3*2**30 else 8192
-    cmd=[str(exe),'-m','test.gguf','--ctx-size',str(ctx),'-ngl','0','-t','4','--parallel','1','--port','18706','--host','127.0.0.1']
+    cmd=[str(exe),'-m','test.gguf','--ctx-size',str(ctx),'-ngl','0','-t','4','--no-warmup','--parallel','1','--port','18706','--host','127.0.0.1']
     with Path('server.log').open('wb') as log:
         proc=subprocess.Popen(cmd,stdout=log,stderr=log,stdin=subprocess.DEVNULL)
         try:
@@ -93,10 +93,12 @@ def measure(e,w):
                 prefill=statistics.median(x[0] for x in rates),decode=statistics.median(x[1] for x in rates))
         finally:
             proc.terminate();proc.wait(timeout=30)
-            print(Path('server.log').read_bytes()[-360:])
+            print(Path('server.log').read_bytes()[-1600:])
 def run():
     if key in ['strata','basalt']:return probe()
-    w=suite['models'][key];e=suite['engine']
+    inventory=json.loads(Path('incoming/inventory.json').read_bytes())
+    w=inventory['challenge'] if key=='challenge' else suite['models']['mini' if key=='upgrade' else key]
+    e=inventory['upgrade']['record'] if key=='upgrade' else suite['engine']
     fetch(e['urls'],e['sha'],e['size'],Path('server.zip'))
     with zipfile.ZipFile("server.zip") as z:z.extractall('runtime')
     urls=list(reversed(w['urls']))
