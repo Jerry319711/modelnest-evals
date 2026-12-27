@@ -1,0 +1,164 @@
+{
+  "candidates": 128,
+  "engines": {
+    "basalt": "verified",
+    "strata": "verified"
+  },
+  "excluded": {
+    "combo/82d72ba2decf548fc9d779d58f981723cf97d8c6db65f683833fa87aff1684f7/3b6294cce190079e62d8d331557991d0ce88108451f1d34b4b187679eb6e1f4a": "retired"
+  },
+  "index_sha256": "5cf2fae1a883282cf67af338612b2158d3baf27598808340f67b164087a9481f",
+  "plans": 3,
+  "revision": 1798361132,
+  "run": "52083244695",
+  "tests": {
+    "basalt": {
+      "checks": [
+        1,
+        0
+      ],
+      "mode": "compatibility",
+      "run": "52081797193",
+      "stamp": 1798360310,
+      "tag": "v0.11.0"
+    },
+    "challenge": {
+      "engine": "3b6294cce190079e62d8d331557991d0ce88108451f1d34b4b187679eb6e1f4a",
+      "mode": "inference",
+      "model": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "run": "52083244695",
+      "sample": {
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 8192,
+        "decode": 31.91,
+        "n": 3,
+        "prefill": 85.29,
+        "state": "passed",
+        "strict": 1,
+        "tests": 2,
+        "threads": 4,
+        "version": "b13729"
+      },
+      "stamp": 1798361102
+    },
+    "glimmer30": {
+      "engine": "3b6294cce190079e62d8d331557991d0ce88108451f1d34b4b187679eb6e1f4a",
+      "mode": "inference",
+      "model": "918bf98a2073289dae48e07bfcd3de764140a68ae1fda41e472cc99328ad4de1",
+      "run": "52082223283",
+      "sample": {
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 2048,
+        "decode": 0.83,
+        "n": 3,
+        "prefill": 4.27,
+        "state": "passed",
+        "strict": 2,
+        "tests": 2,
+        "threads": 4,
+        "version": "b13729"
+      },
+      "stamp": 1798360537
+    },
+    "mini": {
+      "engine": "3b6294cce190079e62d8d331557991d0ce88108451f1d34b4b187679eb6e1f4a",
+      "mode": "inference",
+      "model": "81b64d05a23b17b34c475f42b3e72fbde62d4b92cc34541f7a8031d0752deafa",
+      "run": "52081797193",
+      "sample": {
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 8192,
+        "decode": 50.1,
+        "n": 3,
+        "prefill": 157.16,
+        "state": "passed",
+        "strict": 1,
+        "tests": 2,
+        "threads": 4,
+        "version": "b13729"
+      },
+      "stamp": 1798360297
+    },
+    "mini15": {
+      "mode": "unavailable",
+      "reason": "ValueError",
+      "run": "52082223283",
+      "stamp": 1798360541
+    },
+    "q14": {
+      "engine": "3b6294cce190079e62d8d331557991d0ce88108451f1d34b4b187679eb6e1f4a",
+      "mode": "inference",
+      "model": "500a8806e85ee9c83f3ae08420295592451379b4f8cf2d0f41c15dffeb6b81f0",
+      "run": "52081797193",
+      "sample": {
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 2048,
+        "decode": 3.46,
+        "n": 3,
+        "prefill": 8.53,
+        "state": "passed",
+        "strict": 2,
+        "tests": 2,
+        "threads": 4,
+        "version": "b13729"
+      },
+      "stamp": 1798360296
+    },
+    "q8": {
+      "engine": "3b6294cce190079e62d8d331557991d0ce88108451f1d34b4b187679eb6e1f4a",
+      "mode": "inference",
+      "model": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785",
+      "run": "52081797193",
+      "sample": {
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 2048,
+        "decode": 7.65,
+        "n": 3,
+        "prefill": 27.37,
+        "state": "passed",
+        "strict": 2,
+        "tests": 2,
+        "threads": 4,
+        "version": "b13729"
+      },
+      "stamp": 1798360294
+    },
+    "qwen": {
+      "engine": "3b6294cce190079e62d8d331557991d0ce88108451f1d34b4b187679eb6e1f4a",
+      "mode": "inference",
+      "model": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+      "run": "52081797193",
+      "sample": {
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 8192,
+        "decode": 46.01,
+        "n": 3,
+        "prefill": 129.92,
+        "state": "passed",
+        "strict": 0,
+        "tests": 2,
+        "threads": 4,
+        "version": "b13729"
+      },
+      "stamp": 1798360297
+    },
+    "strata": {
+      "checks": [
+        0,
+        0
+      ],
+      "mode": "compatibility",
+      "run": "52081797193",
+      "stamp": 1798360299,
+      "tag": "v0.2.44"
+    }
+  },
+  "tracked": 21,
+  "week": "2026-W52"
+}
