@@ -19,10 +19,14 @@ def get(url):
     return json.loads(buf)
 
 def community(site,sort):
+    search=""
+    if sort.startswith("size-"):
+        search="&search="+sort[5:]
+        sort='downloads'
     if site=='hf':
-        rows=get('https://huggingface.co/api/models?filter=gguf&direction=-1&limit=60&sort='+sort)
+        rows=get('https://huggingface.co/api/models?filter=gguf&direction=-1&limit=60&sort='+sort+search)
     else:
-        rows=get('https://www.modelscope.cn/openapi/v1/models?search=GGUF&page_number=1&page_size=60&sort='+('last_modified' if sort=='lastModified' else sort))['data']['models']
+        rows=get('https://www.modelscope.cn/openapi/v1/models?search=GGUF&page_number=1&page_size=40&sort='+('last_modified' if sort=='lastModified' else sort))['data']['models']
     out=[]
     for x in rows:
         repo=x.get('id','')
@@ -49,7 +53,7 @@ def weights(row):
             file=item.get('rfilename');sha=(item.get('lfs') or {}).get("sha256");size=item.get('size');rev=data.get('sha')
         else:
             file=item.get('Path');sha=item.get('Sha256');size=item.get('Size');rev=item.get('Revision')
-        if not file or not re.fullmatch(r'[\w.-]+\.gguf',file,re.I) or BLOCK.search(file) or '-of-' in file:continue
+        if not file or not re.fullmatch(r'[\w.-]+\.gguf',file,re.I) or ".." in file or BLOCK.search(file) or '-of-' in file:continue
         quant=re.search(r'(?:[-_.])(Q[45]_K_M|Q[68]_0)\.gguf$',file,re.I)
         if not quant or not re.fullmatch('[a-f0-9]{64}',sha or '') or not re.fullmatch('[a-f0-9]{40}',rev or ''):continue
         if not isinstance(size,int) or not 100*2**20<size<160*2**30:continue
@@ -109,7 +113,7 @@ def challenge(pool,prior):
 def main():
     previous=get("https://raw.githubusercontent.com/Jerry319711/modelnest-catalog/main/index.json?t="+str(NOW))['doc']
     gh=group(SUITE['projects'],release)
-    hubs=group([(s,o) for s in ('hf','ms') for o in ('downloads','lastModified','likes')],lambda p:community(*p))
+    hubs=group([(s,o) for s in ('hf','ms') for o in ('downloads','lastModified','likes')]+[('hf','size-1B'),('hf','size-0.5B'),('hf','size-1.5B')],lambda p:community(*p))
     repos={(x['site'],x['repo']):x for page in hubs.values() for x in page}
     details=group(repos,lambda k:weights(repos[k]))
     pool={x['id']:x for files in details.values() for x in files}
@@ -125,7 +129,7 @@ def main():
         last=prior.get(k,{})
         due=7*DAY if k in ("glimmer30","mini15","q8") else DAY
         repo={"strata":"Niko1221/Strata","basalt":"jesdga95/basalt"}.get(k)
-        if NOW-last.get("stamp",0)>=due or (repo and gh.get(repo,{}).get('tag')!=last.get('tag')):cases.append(k)
+        if (k=='mini15' and not prior.get('glimmer30')) or NOW-last.get("stamp",0)>=due or (repo and gh.get(repo,{}).get('tag')!=last.get('tag')):cases.append(k)
     inventory["challenge"]=challenge(inventory["pool"],previous)
     if inventory["challenge"] and (NOW-prior.get("challenge",{}).get("stamp",0)>=DAY):cases.append("challenge")
     if build and int(build['version'][1:])>int(SUITE['engine']['version'][1:]):
@@ -133,7 +137,6 @@ def main():
         if prior.get("upgrade",{}).get("engine")!=build["record"]["sha"]:
             cases.append("upgrade")
             if "mini" not in cases:cases.append("mini")
-    if not prior and 'glimmer30' in cases:cases.remove("glimmer30")
     if not cases:cases.append('mini')
     print("community",len(details),"repos",len(pool),"records",inventory["sources"])
     print("tracked",len(gh),"model checks",[(k,x['state']) for k,x in models.items()],"matrix",cases)

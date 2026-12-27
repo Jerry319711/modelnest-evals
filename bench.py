@@ -63,6 +63,7 @@ def measure(e,w):
     url="http://127.0.0.1:18706"
     ctx=2048 if w['size']>3*2**30 else 8192
     cmd=[str(exe),'-m','test.gguf','--ctx-size',str(ctx),'-ngl','0','-t','4','--no-warmup','--parallel','1','--port','18706','--host','127.0.0.1']
+    if key=='glimmer30':cmd.extend(['--reasoning-budget','0'])
     with Path('server.log').open('wb') as log:
         proc=subprocess.Popen(cmd,stdout=log,stderr=log,stdin=subprocess.DEVNULL)
         try:
