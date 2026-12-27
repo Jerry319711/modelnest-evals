@@ -10,6 +10,16 @@ class Acceptance(unittest.TestCase):
         self.assertEqual(withdraw(dict(tested=[x,y],retired=[]),[x]),{slot(y)})
         self.assertEqual(withdraw(dict(tested=[x],retired=[slot(y)]),[x,y]),set())
 
+    def test_capability_boundaries(self):
+        import adapters as a
+        from discovery import architecture
+        self.assertEqual(architecture(dict(model_type='unseen',num_attention_heads=32,num_key_value_heads=4,num_experts_per_tok=2)),dict(name='unseen',cache='gqa',moe=True))
+        self.assertEqual(architecture(dict(kv_lora_rank=256))['cache'],'latent')
+        self.assertEqual(a.dialect({'chat_template':'arbitrary text'}),'default')
+        self.assertEqual(a.dialect({'chat_template':'<|message_model|><|content_text|><|content_thinking|><|end_message|>'}),'message-blocks')
+        self.assertFalse(a.compatible(dict(SUITE['engine'],repo=a.FORK)))
+        self.assertFalse(a.standalone(dict(SUITE['engine'],repo=a.KOBOLD)))
+
     def test_decline(self):
         ok=lifecycle({},"ok",10)
         self.assertEqual(lifecycle(ok,"unknown",11)['failures'],0)

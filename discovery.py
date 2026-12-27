@@ -241,17 +241,18 @@ def main():
         if prior.get("upgrade",{}).get("engine")!=build["record"]["sha"] or NOW-prior.get("upgrade",{}).get("stamp",0)>7*DAY:
             cases.append("upgrade")
             if "mini" not in cases:cases.append("mini")
-    from adapters import match_release,FORK
-    try:
-        fork=match_release(get('https://api.github.com/repos/'+FORK+'/releases?per_page=6'))
-        if fork:
-            inventory['variant']=fork
-            gh[FORK]=dict(repo=FORK,tag=fork['record']['version'],published=fork['published'],preview=fork['preview'],platforms=['windows'])
-            recent=prior.get('variant',{})
-            if recent.get('engine')!=fork['record']['sha'] or NOW-recent.get('stamp',0)>7*DAY:
-                cases.append('variant')
-                if 'mini' not in cases:cases.append('mini')
-    except Exception as exc:print('variant unavailable',type(exc).__name__)
+    from adapters import match_release,FORK,KOBOLD
+    for kind,repo in [('variant',FORK),('kobold',KOBOLD)]:
+        try:
+            fork=match_release(get('https://api.github.com/repos/'+repo+'/releases?per_page=6'),repo)
+            if not fork:continue
+            inventory[kind]=fork
+            gh[repo]=dict(repo=repo,tag=fork['record']['version'],published=fork['published'],preview=fork['preview'],platforms=['windows'])
+            recent=prior.get(kind,{})
+            if recent.get('engine')!=fork['record']['sha'] or recent.get('model')!=SUITE['models']['fit']['sha'] or NOW-recent.get('stamp',0)>7*DAY:
+                cases.append(kind)
+                if 'fit' not in cases:cases.append('fit')
+        except Exception as exc:print('variant unavailable',type(exc).__name__)
     if not cases:cases.append('mini')
     print("community",len(details),"repos",len(pool),"records",inventory["sources"])
     print("tracked",len(gh),"model checks",[(k,x['state']) for k,x in models.items()],"matrix",cases)

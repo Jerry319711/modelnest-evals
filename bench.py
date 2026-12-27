@@ -59,11 +59,14 @@ def probe():
         except Exception as e:print(type(e).__name__);rec["checks"].append(-1)
     return rec
 def measure(e,w):
-    exe=next(Path('runtime').rglob('llama-server.exe'))
+    standalone=key=='kobold'
+    exe=Path("koboldcpp.exe").resolve() if standalone else next(Path('runtime').rglob('llama-server.exe'))
     url="http://127.0.0.1:18706"
     ctx=2048 if w['size']>3*2**30 else 8192
     cmd=[str(exe),'-m','test.gguf','--ctx-size',str(ctx),'-ngl','0','-t','4','--no-warmup','--parallel','1','--port','18706','--host','127.0.0.1']
     from adapters import profile,streamed_followup,chat_body
+    if standalone:
+        cmd=[str(exe),'--skiplauncher','--usecpu','--quiet','--model','test.gguf','--contextsize',str(ctx),'--threads','4','--host','127.0.0.1','--port','18706','--jinja_kwargs',json.dumps(dict(enable_thinking=False))]
     cmd.append('--jinja')
     if key=='glimmer30':cmd.extend(['--reasoning-budget','0'])
     with Path('server.log').open('wb') as log:
@@ -72,11 +75,13 @@ def measure(e,w):
             for i in range(210):
                 if proc.poll()!=None:raise ValueError('server exited')
                 try:
-                    if call(url+'/health',timeout=2)['status']=='ok':break
+                    if standalone:
+                        if call(url+'/v1/models',timeout=2).get('data'):break
+                    elif call(url+'/health',timeout=2)['status']=='ok':break
                 except Exception:pass
                 time.sleep(1)
             else:raise TimeoutError('startup')
-            rec,options=profile(url,call)
+            rec,options=(dict(dialect='openai',strategy='jinja'),{}) if standalone else profile(url,call)
             score=strict=0
             for q,a in [('只输出数字。13 加 24 等于多少？','37'),('Extract only the reference number. Record: blue book, reference 6127, shelf 9. Number:','6127')]:
                 data=dict(messages=[dict(role="user",content=q)],temperature=0,max_tokens=80,**options)
@@ -98,10 +103,17 @@ def measure(e,w):
                 try:marks.append(int(grade(reply)))
                 except ValueError:marks.append(0)
             print('json, sequence, chinese, python',marks)
-            passed_stream=streamed_followup(url,options) if rec['dialect']=='message-blocks' or key=='variant' else None
+            passed_stream=streamed_followup(url,options) if rec['dialect']=='message-blocks' or key in ('variant','kobold','fit') else None
             rates=[]
             for n in range(3):
                 data=dict(prompt=str(n)+' Read the following and reply concisely. '+("Local inference on a computer. "*24),n_predict=24,ignore_eos=True,temperature=0,cache_prompt=False)
+                if standalone:
+                    call(url+'/v1/completions',dict(prompt=data['prompt'],temperature=0,max_tokens=24),160)
+                    perf=call(url+'/api/extra/perf')
+                    if not n:print('perf keys',list(perf))
+                    if min(perf['last_process_speed'],perf['last_eval_speed'])<=0 or perf['last_token_count']<3:raise ValueError('empty timing')
+                    rates.append([round(perf['last_process_speed'],2),round(perf['last_eval_speed'],2)])
+                    continue
                 t=call(url+'/completion',data,160)['timings']
                 if t["predicted_n"]!=24 or t['prompt_n']<64:raise ValueError('timings')
                 rates.append([round(t[k+'_n']*1000/t[k+'_ms'],2) for k in ('prompt','predicted')])
@@ -114,13 +126,18 @@ def measure(e,w):
 def run():
     if key in ['strata','basalt']:return probe()
     inventory=json.loads(Path('incoming/inventory.json').read_bytes())
-    w=inventory[key] if key in ('challenge','compact','extended') else suite['models']['mini' if key in ('upgrade','variant') else key]
-    e=inventory[key]['record'] if key in ('upgrade','variant') else suite['engine']
+    w=inventory[key] if key in ('challenge','compact','extended') else suite['models']['mini' if key=='upgrade' else 'fit' if key in ('variant','kobold') else key]
+    e=inventory[key]['record'] if key in ('upgrade','variant','kobold') else suite['engine']
     if key=='variant':
         from adapters import compatible
         if not compatible(e):raise ValueError('untrusted release')
-    fetch(e['urls'],e['sha'],e['size'],Path('server.zip'))
-    with zipfile.ZipFile("server.zip") as z:z.extractall('runtime')
+    if key=='kobold':
+        from adapters import standalone
+        if not standalone(e):raise ValueError('untrusted release')
+        fetch(e['urls'],e['sha'],e['size'],Path('koboldcpp.exe'))
+    else:
+        fetch(e['urls'],e['sha'],e['size'],Path('server.zip'))
+        with zipfile.ZipFile("server.zip") as z:z.extractall('runtime')
     urls=list(reversed(w['urls']))
     if key=="mini15":urls.insert(0,"https://huggingface.co/"+w["repo"]+"/resolve/main/"+w["file"])
     fetch(urls,w['sha'],w['size'],Path('test.gguf'))

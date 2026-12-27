@@ -67,8 +67,8 @@ def evaluate(prev,inventory,results,now,run,expected):
         require(x['run']==run and x['key']==k and 0<=now-x['stamp']<3600)
         require(len(json.dumps(x))<=3000 and k in expected)
         if x['mode']=='inference':
-            e=inventory[k]["record"] if k in ("upgrade","variant") else SUITE['engine']
-            m=inventory[k] if k in ('challenge','compact','extended') else SUITE["models"]["mini" if k in ("upgrade","variant") else k]
+            e=inventory[k]["record"] if k in ("upgrade","variant","kobold") else SUITE['engine']
+            m=inventory[k] if k in ('challenge','compact','extended') else SUITE["models"]["mini" if k=="upgrade" else "fit" if k in ("variant","kobold") else k]
             require(x["model"]==m["sha"] and x["engine"]==e["sha"] and valid_sample(x["sample"],e))
         tests[k]=x
     engine_checks={}
@@ -113,7 +113,7 @@ def evaluate(prev,inventory,results,now,run,expected):
         row=dict(kind='weight',id=uid,site='hf',file=w,repo=m['repo'],version=m['quant'],downloads=0,
                  likes=0,date='',record=None,status='active',seen=x['stamp'])
         if valid_file(row):known[uid]=row
-    profiles={x["file"]["sha"]:x for x in inventory["pool"] if x.get("kind")=="weight" and x.get("date") and valid_file(x)}
+    profiles={x["file"]["sha"]:x for x in sorted(inventory["pool"],key=lambda v:v.get('site')=='hf') if x.get("kind")=="weight" and x.get("date") and valid_file(x)}
     dates={k:v["date"] for k,v in profiles.items()}
     def priority(x):
         return (x['kind']=='engine',bool(x.get('date')),x.get('date',''),x['seen'],x.get('downloads',0),x['id'])
@@ -124,21 +124,21 @@ def evaluate(prev,inventory,results,now,run,expected):
     plans=oldplans.copy()
     for k,x in results.items():
         if k in ("strata","basalt"):continue
-        e=inventory[k]["record"] if k in ("upgrade","variant") else SUITE["engine"]
-        m=inventory[k] if k in ('challenge','compact','extended') else SUITE["models"]["mini" if k in ("upgrade","variant") else k]
+        e=inventory[k]["record"] if k in ("upgrade","variant","kobold") else SUITE["engine"]
+        m=inventory[k] if k in ('challenge','compact','extended') else SUITE["models"]["mini" if k=="upgrade" else "fit" if k in ("variant","kobold") else k]
         if not m:continue
         identifier='combo/'+m['sha']+'/'+e['sha']
         s=x.get("sample")
         state="ok" if s and passes(s) else "failed" if s or x.get('reason')=="ValueError" else "unknown"
         tracking[identifier]=lifecycle(tracking.get(identifier,{}),state,now,30*DAY)
-        if k=='variant':
-            from adapters import compatible
-            require(compatible(e))
+        if k in ('variant','kobold'):
+            from adapters import compatible,standalone
+            require(compatible(e) if k=='variant' else standalone(e))
             if state!='unknown':variants=[v for v in variants if v["engine"]["repo"]!=e["repo"]]
-            base=results.get('mini',{}).get('sample',{})
+            base=results.get('fit',{}).get('sample',{})
             if state=='ok' and s.get("stream") is True and base and passes(base) and valid_sample(base,SUITE['engine']):
                 variants.append(dict(model=m,engine=e,sample=s,tested=x['stamp'],preview=inventory[k]['preview'],
-                                     preferred=bool(faster(s,base) and sum(s.get('tasks',[]))>=sum(base.get('tasks',[])))))
+                                     preferred=bool(k=='variant' and faster(s,base) and sum(s.get('tasks',[]))>=sum(base.get('tasks',[])))))
             continue
         if state!="ok":
             if m['sha'] in plans and plans[m['sha']]['engine']['sha']==e['sha'] and tracking[identifier]['state'] in ('retired','quarantine'):
@@ -180,6 +180,24 @@ def evaluate(prev,inventory,results,now,run,expected):
     labels=dict(old.get('labels',{}))
     for k in ('challenge','compact','extended'):
         if k in results and inventory.get(k):labels[k]=inventory[k]['name']+' · '+inventory[k]['quant']
-    ci=dict(architecture_revision=1,compatible=variants,profile_revision=2,policy=4,watch=inventory.get('watch',{}),labels=labels,references=sorted(refs.values(),key=lambda x:x['date'],reverse=True)[:100],run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
+    # Extended CPU profiles are opt-in and cannot replace a lightweight starter.
+    large={p['model']['sha']:p for p in old.get("extra",[]) if 0<=now-p['tested']<=14*DAY}
+    for name in ('extended','q8','q14','glimmer30'):
+        proof=tests.get(name,{})
+        sha=proof.get('model')
+        if not sha or sha not in profiles or proof.get('engine')!=SUITE['engine']['sha']:continue
+        if not passes(proof['sample']) or now-proof['stamp']>14*DAY:
+            large.pop(sha,None);continue
+        x=profiles[sha];w=x['file'];repo=w['repo']
+        if not (3*2**30<w['size']<14*2**30) or w.get('site')!='hf':continue
+        if not re.search(r'[._-]'+x['version']+r'\.gguf$',w['file'],re.I):continue
+        if not valid_file(x):continue
+        fields={k:w[k] for k in ('file','license','repo','size','sha','rev')}
+        m=dict(fields,id='live-'+sha[:16],format='gguf',quant=x['version'],name=repo.split('/')[-1][:-5][:95],
+              urls=['https://modelscope.cn/models/'+repo+'/resolve/master/'+w['file'],'https://huggingface.co/'+repo+'/resolve/'+w['rev']+'/'+w['file']])
+        large[sha]=dict(model=m,engine=SUITE['engine'],sample=proof['sample'],tested=proof['stamp'],date=x['date'],preview=True,
+                        kvbytes=x.get('kvbytes'),context=w.get('context'),architecture=x.get('architecture'))
+    extra=[p for sha,p in large.items() if tracking.get('combo/'+sha+'/'+p['engine']['sha'],{}).get('state')=='verified']
+    ci=dict(extra=sorted(extra,key=lambda x:x['tested'],reverse=True)[:12],architecture_revision=1,compatible=variants,profile_revision=2,policy=4,watch=inventory.get('watch',{}),labels=labels,references=sorted(refs.values(),key=lambda x:x['date'],reverse=True)[:100],run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
     return dict(schema=1,revision=max(now,prev["revision"]+1),created=now,expires=now+7*DAY,tested=approved,
         pool=pool,retired=sorted(retired)[-500:],sources=inventory['sources'],ci=ci)

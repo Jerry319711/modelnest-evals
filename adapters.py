@@ -57,6 +57,15 @@ def streamed_followup(url,data):
 # Asset names and tags are matched independently of release descriptions.
 import re
 FORK='unslothai/llama.cpp'
+KOBOLD='LostRuins/koboldcpp'
+def standalone(e):
+    from discovery import SUITE
+    v=e['version']
+    return (set(e)==set(SUITE['engine']) and e['repo']==KOBOLD and re.fullmatch(r'v[0-9]+(?:\.[0-9]+){1,3}',v)
+            and all(e[k]==SUITE['engine'][k] for k in ('protocol','backend','platform','id','format','asset'))
+            and re.fullmatch('[0-9a-f]{64}',e['sha']) and 2**20<e['size']<300*2**20
+            and e['urls']==[f'https://github.com/{KOBOLD}/releases/download/{v}/koboldcpp-nocuda.exe'])
+
 def compatible(e):
     from discovery import SUITE
     v=e['version']
@@ -65,14 +74,14 @@ def compatible(e):
             and re.fullmatch('[0-9a-f]{64}',e['sha']) and 2**20<e['size']<200*2**20
             and e['urls']==[f'https://github.com/{FORK}/releases/download/{v}/app-{v}-windows-x64-cpu.zip'])
 
-def match_release(releases):
+def match_release(releases,repo=FORK):
     from discovery import SUITE
     for release in releases:
         if release.get('draft'):continue
         for a in release['assets']:
             if not a.get('digest','') or not a['digest'].startswith('sha256:'):continue
-            e=dict(SUITE['engine'],version=release['tag_name'],size=a['size'],urls=[a['browser_download_url']],repo=FORK,sha=a['digest'][7:])
-            if compatible(e):return dict(record=e,preview=release['prerelease'],published=release['published_at'])
+            e=dict(SUITE['engine'],version=release['tag_name'],size=a['size'],urls=[a['browser_download_url']],repo=repo,sha=a['digest'][7:])
+            if compatible(e) or standalone(e):return dict(record=e,preview=release['prerelease'],published=release['published_at'])
 
 def detect_assets(releases):
     # Metadata-only discovery. No command in an API response is ever executed.

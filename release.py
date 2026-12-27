@@ -13,8 +13,14 @@ def read(path):
     Ed25519PublicKey.from_public_bytes(PUBLIC).verify(base64.b64decode(obj['signature'],validate=True),bytes_for(obj['doc']))
     return obj['doc']
 def check(doc):
+    from adapters import compatible,standalone
+    from discovery import SUITE
+    for p in doc.get("ci",{}).get("compatible",[]):
+        e,m,s=p["engine"],p["model"],p["sample"]
+        require((compatible(e) or standalone(e)) and m==SUITE["models"]["fit"])
+        require(s.get("stream") is True and valid_sample(s,e) and passes(s))
     require(len(doc['tested'])<=50 and len(doc['pool'])<=500)
-    for pair in doc["tested"]:
+    for pair in doc["tested"]+doc.get("ci",{}).get("extra",[]):
         e=pair['engine'];m=pair['model'];s=pair['sample']
         require(valid_engine(e) and valid_sample(s,e) and passes(s))
         require(re.fullmatch(r'[\w.-]+/[\w.-]+',m['repo']) and re.fullmatch(r'[\w.-]+\.gguf',m['file'],re.I))
