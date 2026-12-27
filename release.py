@@ -53,8 +53,14 @@ def main():
         doc=evaluate(prev,inventory,results,int(time.time()),run,cases)
         doc['ci']['event']=os.environ['GITHUB_EVENT_NAME']
         doc['ci']['workflow_sha']=os.environ['GITHUB_SHA']
-        doc['ci']['scheduler']=(dict(run=run,started=inventory['checked'],revision=doc['revision'],cases=cases)
-                               if doc['ci']['event']=='schedule' else prev.get('ci',{}).get('scheduler'))
+        old=prev.get('ci',{})
+        native=doc['ci']['event']=='schedule'
+        timer=inventory.get('clock')
+        receipt=dict(run=run,started=inventory['checked'],revision=doc['revision'],cases=cases,
+                     origin='schedule' if native else 'environment_timer' if timer else 'manual')
+        doc['ci']['clock']=dict(receipt,timer=timer) if timer else old.get('clock')
+        doc['ci']['cron']=receipt if native else old.get('cron')
+        doc['ci']['scheduler']=receipt if native or timer else old.get('scheduler')
         check(doc)
         sig=base64.b64encode(signing.sign(bytes_for(doc))).decode()
         raw=(json.dumps(dict(doc=doc,signature=sig),ensure_ascii=False,separators=(',',':'))+'\n').encode()

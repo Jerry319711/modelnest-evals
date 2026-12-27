@@ -1,0 +1,60 @@
+name: Catalog refresh watchdog
+on:
+  workflow_dispatch:
+    inputs:
+      acceptance:
+        description: Single short timer to verify freshness checks and publication
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: catalog-clock-${{ inputs.acceptance }}
+  cancel-in-progress: false
+jobs:
+  tick:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    environment: ${{ inputs.acceptance && 'catalog-clock-check' || 'catalog-clock' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+      contents: read
+    timeout-minutes: 3
+    steps:
+      - name: Check elapsed time and dispatch only on stale data
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHORT: ${{ inputs.acceptance }}
+        run: |
+          python3 - <<'PY'
+          import subprocess,json,time,os,datetime
+          repo='Jerry319711/modelnest-evals'
+          assert os.environ['GITHUB_REPOSITORY']==repo
+          def api(path,payload=None):
+              args=['gh','api','repos/'+path]
+              if payload is not None:args+=['--input','-']
+              buf=subprocess.check_output(args,input=json.dumps(payload).encode() if payload else None,timeout=35)
+              return json.loads(buf) if buf else {}
+          def start(name,inputs):
+              api(repo+'/actions/workflows/'+name+'.yml/dispatches',dict(ref='main',inputs=inputs))
+          short=os.environ['SHORT']=='true'
+          run=os.environ['GITHUB_RUN_ID']
+          info=api(repo+'/actions/runs/'+run)
+          elapsed=time.time()-datetime.datetime.fromisoformat(info['created_at'].replace('Z','+00:00')).timestamp()
+          print('Elapsed seconds',int(elapsed))
+          # Fail closed if a wait rule was accidentally removed. Never rearm the short timer.
+          if elapsed<(50 if short else 21540):raise SystemExit('Missing environment delay')
+          if not short:start('clock',{'acceptance':False})
+          if short:
+              due=True
+          else:
+              try:
+                  import urllib.request
+                  with urllib.request.urlopen('https://raw.githubusercontent.com/Jerry319711/modelnest-catalog/main/index.json?clock='+run,timeout=10) as f:
+                      stamp=json.loads(f.read(900000))['doc']['created']
+                  due=not 0<=time.time()-stamp<5*3600
+              except Exception:due=True
+          if due:
+              start('verify',{'clock_id':run})
+              print('Requested fresh inventory',run)
+          else:print('Recently refreshed. No duplicate tests.')
+          PY

@@ -206,6 +206,18 @@ def engine_watch(known):
     updates=group(list(dict.fromkeys(result))[:7],release)
     return {k:v for k,v in updates.items() if v.get('published')}
 
+def receipt():
+    uid=os.environ.get('CLOCK_ID','')
+    if not uid:return None
+    from datetime import datetime
+    assert re.fullmatch('[0-9]{5,20}',uid)
+    task=get('https://api.github.com/repos/Jerry319711/modelnest-evals/actions/runs/'+uid)
+    assert task['path']=='.github/workflows/clock.yml' and task['head_branch']=='main'
+    assert task['event']=='workflow_dispatch' and task['conclusion']=='success'
+    assert 0<=NOW-datetime.fromisoformat(task['updated_at'].replace('Z','+00:00')).timestamp()<3600
+    start=int(datetime.fromisoformat(task['created_at'].replace('Z','+00:00')).timestamp())
+    assert NOW-start>=50
+    return dict(run=uid,created=start,elapsed=NOW-start)
 def main():
     previous=get("https://raw.githubusercontent.com/Jerry319711/modelnest-catalog/main/index.json?t="+str(NOW))['doc']
     gh=group(SUITE['projects'],release)
@@ -226,6 +238,7 @@ def main():
     print('new release watch',list(inventory['watch']))
     from policy import pilot_engine
     inventory['pilot']=pilot_engine(previous,NOW)
+    inventory['clock']=receipt()
     prior=previous.get("ci",{}).get("tests",{})
     cases=[]
     for k in ["mini","qwen","strata","basalt","q8","q14","mini15","glimmer30"]:
@@ -238,7 +251,7 @@ def main():
         inventory[key]=entry
         if not entry:continue
         print('selected',key,entry['repo'],entry['quant'])
-        if (key=='extended' and previous.get('ci',{}).get('pilot')!=inventory['pilot']['version']) or (key=='challenge' and os.environ.get('GITHUB_EVENT_NAME')=='schedule' and not previous.get('ci',{}).get('scheduler')) or NOW-prior.get(key,{}).get("stamp",0)>=(3 if lo==3 else 1)*DAY:cases.append(key)
+        if (key=='extended' and previous.get('ci',{}).get('pilot')!=inventory['pilot']['version']) or (key=='challenge' and (inventory['clock'] and not previous.get('ci',{}).get('clock') or os.environ.get('GITHUB_EVENT_NAME')=='schedule' and not previous.get('ci',{}).get('cron'))) or NOW-prior.get(key,{}).get("stamp",0)>=(3 if lo==3 else 1)*DAY:cases.append(key)
     if build and int(build['version'][1:])>int(SUITE['engine']['version'][1:]):
         inventory['upgrade']=build
         if prior.get("upgrade",{}).get("engine")!=build["record"]["sha"] or NOW-prior.get("upgrade",{}).get("stamp",0)>7*DAY:

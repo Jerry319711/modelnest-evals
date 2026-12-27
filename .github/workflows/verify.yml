@@ -2,14 +2,16 @@ name: ModelNest integration tests
 on:
   workflow_dispatch:
     inputs:
+      clock_id:
+        description: Optional originating refresh watchdog run
+        type: string
+        default: ''
       survey:
         description: Only inspect public inventory without signing
         type: boolean
         default: false
   schedule:
     - cron: '17 1,7,13,19 * * *'
-    - cron: '21,36,51 9 27 12 *'
-    - cron: '6,21,36,51 10 27 12 *'
 permissions:
   contents: read
 concurrency:
@@ -17,6 +19,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   inventory:
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -28,6 +33,7 @@ jobs:
       - id: discover
         env:
           GH_TOKEN: ${{ github.token }}
+          CLOCK_ID: ${{ inputs.clock_id }}
         run: python3 discovery.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
