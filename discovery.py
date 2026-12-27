@@ -133,6 +133,7 @@ def main():
         if prior.get("upgrade",{}).get("engine")!=build["record"]["sha"]:
             cases.append("upgrade")
             if "mini" not in cases:cases.append("mini")
+    if not prior and 'glimmer30' in cases:cases.remove("glimmer30")
     if not cases:cases.append('mini')
     print("community",len(details),"repos",len(pool),"records",inventory["sources"])
     print("tracked",len(gh),"model checks",[(k,x['state']) for k,x in models.items()],"matrix",cases)
