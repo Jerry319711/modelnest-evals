@@ -161,7 +161,8 @@ def annotate(pool):
 
 def frontier(pool,previous,lo,hi):
     # Give every resource tier a chance. Recency precedes popularity and rotation.
-    from policy import valid_file
+    from policy import valid_file,pilot_engine
+    pilot=pilot_engine(previous,NOW)
     from datetime import datetime,timezone
     boundary=datetime.fromtimestamp(NOW-365*DAY,timezone.utc).date().isoformat()
     tested=previous.get('ci',{}).get('tracking',{})
@@ -174,14 +175,14 @@ def frontier(pool,previous,lo,hi):
         if not lo*2**30<w['size']<=hi*2**30 or w.get('context',0)<8192:continue
         if x['version'] not in ('Q4_K_M','Q5_K_M','Q6_K','Q8_0') and hi<=3:continue
         if w['sha'] in {m['sha'] for m in SUITE['models'].values()}:continue
-        slot='combo/'+w['sha']+'/'+SUITE['engine']['sha']
+        slot='combo/'+w['sha']+'/'+pilot['sha']
         if NOW-tested.get(slot,{}).get('last',0)<14*DAY:continue
         if tested.get(slot,{}).get("state")=="retired" and previous.get("ci",{}).get("profile_revision")==2:continue
         candidates.append(x)
     if not candidates:return
     # Rotate different architectures ahead of re-quantizations within the same month.
     tested_arch={x.get("architecture",{}).get("name") for x in previous.get("pool",[]) if x.get("kind")=="weight" and
-                 tested.get('combo/'+x['file']['sha']+'/'+SUITE['engine']['sha'],{}).get('state')=='verified'}
+                 tested.get('combo/'+x['file']['sha']+'/'+pilot['sha'],{}).get('state')=='verified'}
     x=max(candidates,key=lambda x:(x["date"][:7],x.get('architecture',{}).get('name') not in tested_arch,x["date"],x["version"]=='Q4_K_M',x['version']=='Q5_K_M',x['downloads'],-x['file']['size']))
     w=x["file"];repo=x["repo"];f=w["file"]
     return dict(id='live-'+w['sha'][:16],name=repo.split('/')[-1][:-5][:95],quant=x['version'],format='gguf',
@@ -223,6 +224,8 @@ def main():
     inventory['references']=signals.collect()
     inventory['watch']=engine_watch(gh)
     print('new release watch',list(inventory['watch']))
+    from policy import pilot_engine
+    inventory['pilot']=pilot_engine(previous,NOW)
     prior=previous.get("ci",{}).get("tests",{})
     cases=[]
     for k in ["mini","qwen","strata","basalt","q8","q14","mini15","glimmer30"]:
@@ -235,7 +238,7 @@ def main():
         inventory[key]=entry
         if not entry:continue
         print('selected',key,entry['repo'],entry['quant'])
-        if (key=='extended' and previous.get('ci',{}).get('profile_revision')!=2) or (key=='challenge' and os.environ.get('GITHUB_EVENT_NAME')=='schedule' and not previous.get('ci',{}).get('scheduler')) or NOW-prior.get(key,{}).get("stamp",0)>=(3 if lo==3 else 1)*DAY:cases.append(key)
+        if (key=='extended' and previous.get('ci',{}).get('pilot')!=inventory['pilot']['version']) or (key=='challenge' and os.environ.get('GITHUB_EVENT_NAME')=='schedule' and not previous.get('ci',{}).get('scheduler')) or NOW-prior.get(key,{}).get("stamp",0)>=(3 if lo==3 else 1)*DAY:cases.append(key)
     if build and int(build['version'][1:])>int(SUITE['engine']['version'][1:]):
         inventory['upgrade']=build
         if prior.get("upgrade",{}).get("engine")!=build["record"]["sha"] or NOW-prior.get("upgrade",{}).get("stamp",0)>7*DAY:

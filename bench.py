@@ -128,6 +128,10 @@ def run():
     inventory=json.loads(Path('incoming/inventory.json').read_bytes())
     w=inventory[key] if key in ('challenge','compact','extended') else suite['models']['mini' if key=='upgrade' else 'fit' if key in ('variant','kobold') else key]
     e=inventory[key]['record'] if key in ('upgrade','variant','kobold') else suite['engine']
+    if key in ('challenge','compact','extended'):
+        from policy import valid_engine
+        e=inventory['pilot']
+        if not valid_engine(e):raise ValueError('untrusted pilot')
     if key=='variant':
         from adapters import compatible
         if not compatible(e):raise ValueError('untrusted release')

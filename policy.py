@@ -55,7 +55,27 @@ def withdraw(prev,approved):
         old.remove(pair)
         old.add('b6dcde8cce1234296b1cd318ffa40ed1594265c6cfaa010958f9e24e8f12688d')
     return old-{slot(x) for x in approved}
+ROTATING=('compact','challenge','extended')
+
+def pilot_engine(previous,now):
+    """Only adopt the engine from a signed, promoted baseline, within its retest period."""
+    default=SUITE['engine']
+    for pair in previous.get('tested',[]):
+        e=pair['engine']
+        if pair['model']['sha']!=SUITE['models']['mini']['sha'] or not valid_engine(e):continue
+        if int(e['version'][1:])<=int(default['version'][1:]):continue
+        if not 0<=now-pair['tested']<=8*DAY or not passes(pair['sample']):continue
+        track=previous.get('ci',{}).get('tracking',{})
+        if track.get('combo/'+pair['model']['sha']+'/'+e['sha'],{}).get('state')=='verified':return e
+    return default
+
 def evaluate(prev,inventory,results,now,run,expected):
+    pilot=pilot_engine(prev,inventory['checked'])
+    if any(k in ROTATING for k in expected):require(inventory.get('pilot',SUITE['engine'])==pilot)
+    def runtime(k):
+        if k in ROTATING:return pilot
+        if k in ('upgrade','variant','kobold'):return inventory[k]['record']
+        return SUITE['engine']
     require(0<=now-inventory['checked']<3600)
     require(any(s["available"] for s in inventory["sources"][:2]))
     require(inventory["sources"][-2]['available'])
@@ -67,7 +87,7 @@ def evaluate(prev,inventory,results,now,run,expected):
         require(x['run']==run and x['key']==k and 0<=now-x['stamp']<3600)
         require(len(json.dumps(x))<=3000 and k in expected)
         if x['mode']=='inference':
-            e=inventory[k]["record"] if k in ("upgrade","variant","kobold") else SUITE['engine']
+            e=runtime(k)
             m=inventory[k] if k in ('challenge','compact','extended') else SUITE["models"]["mini" if k=="upgrade" else "fit" if k in ("variant","kobold") else k]
             require(x["model"]==m["sha"] and x["engine"]==e["sha"] and valid_sample(x["sample"],e))
         tests[k]=x
@@ -117,14 +137,18 @@ def evaluate(prev,inventory,results,now,run,expected):
     dates={k:v["date"] for k,v in profiles.items()}
     def priority(x):
         return (x['kind']=='engine',bool(x.get('date')),x.get('date',''),x['seen'],x.get('downloads',0),x['id'])
-    pool=sorted(known.values(),key=priority,reverse=True)[:490]
+    unique={}
+    for row in sorted(known.values(),key=priority,reverse=True):
+        identity=('engine',row['record']['sha']) if row['kind']=='engine' else ('weight',row['id'])
+        unique.setdefault(identity,row)
+    pool=list(unique.values())[:490]
     # Optional profiles are a separate namespace. Legacy clients never install a new runtime family.
     variants=[p for p in old.get('compatible',[]) if now-p['tested']<14*DAY]
     oldplans={x["model"]["sha"]:x for x in prev["tested"] if now-x['tested']<=30*DAY}
     plans=oldplans.copy()
     for k,x in results.items():
         if k in ("strata","basalt"):continue
-        e=inventory[k]["record"] if k in ("upgrade","variant","kobold") else SUITE["engine"]
+        e=runtime(k)
         m=inventory[k] if k in ('challenge','compact','extended') else SUITE["models"]["mini" if k=="upgrade" else "fit" if k in ("variant","kobold") else k]
         if not m:continue
         identifier='combo/'+m['sha']+'/'+e['sha']
@@ -186,7 +210,8 @@ def evaluate(prev,inventory,results,now,run,expected):
     for name in ('extended','q8','q14','glimmer30'):
         proof=tests.get(name,{})
         sha=proof.get('model')
-        if not sha or sha not in profiles or proof.get('engine')!=SUITE['engine']['sha']:continue
+        approved_engine=pilot if name=='extended' else SUITE['engine']
+        if not sha or sha not in profiles or proof.get('engine')!=approved_engine['sha'] or proof.get('mode')!='inference':continue
         if not passes(proof['sample']) or now-proof['stamp']>14*DAY:
             large.pop(sha,None);continue
         x=profiles[sha];w=x['file'];repo=w['repo']
@@ -196,9 +221,9 @@ def evaluate(prev,inventory,results,now,run,expected):
         fields={k:w[k] for k in ('file','license','repo','size','sha','rev')}
         m=dict(fields,id='live-'+sha[:16],format='gguf',quant=x['version'],name=repo.split('/')[-1][:-5][:95],
               urls=['https://modelscope.cn/models/'+repo+'/resolve/master/'+w['file'],'https://huggingface.co/'+repo+'/resolve/'+w['rev']+'/'+w['file']])
-        large[sha]=dict(model=m,engine=SUITE['engine'],sample=proof['sample'],tested=proof['stamp'],date=x['date'],preview=True,
+        large[sha]=dict(model=m,engine=approved_engine,sample=proof['sample'],tested=proof['stamp'],date=x['date'],preview=True,
                         kvbytes=x.get('kvbytes'),context=w.get('context'),architecture=x.get('architecture'))
     extra=[p for sha,p in large.items() if tracking.get('combo/'+sha+'/'+p['engine']['sha'],{}).get('state')=='verified']
-    ci=dict(extra=sorted(extra,key=lambda x:x['tested'],reverse=True)[:12],architecture_revision=1,compatible=variants,profile_revision=2,policy=4,watch=inventory.get('watch',{}),labels=labels,references=sorted(refs.values(),key=lambda x:x['date'],reverse=True)[:100],run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
+    ci=dict(extra=sorted(extra,key=lambda x:x['tested'],reverse=True)[:12],architecture_revision=1,compatible=variants,profile_revision=2,policy=5,pilot=pilot["version"],watch=inventory.get('watch',{}),labels=labels,references=sorted(refs.values(),key=lambda x:x['date'],reverse=True)[:100],run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
     return dict(schema=1,revision=max(now,prev["revision"]+1),created=now,expires=now+7*DAY,tested=approved,
         pool=pool,retired=sorted(retired)[-500:],sources=inventory['sources'],ci=ci)

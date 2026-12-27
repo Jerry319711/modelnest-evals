@@ -20,6 +20,20 @@ class Acceptance(unittest.TestCase):
         self.assertFalse(a.compatible(dict(SUITE['engine'],repo=a.FORK)))
         self.assertFalse(a.standalone(dict(SUITE['engine'],repo=a.KOBOLD)))
 
+    def test_promoted_engine_rotation(self):
+        from adapters import detect_assets
+        self.assertIn('windows',detect_assets(dict(assets=[dict(name='llama-b123-bin-win-cpu-x64.zip',digest='sha256:'+'8'*64)])))
+        e=dict(SUITE['engine'],version='b999999',sha='a'*64,urls=['https://github.com/ggml-org/llama.cpp/releases/download/b999999/llama-b999999-bin-win-cpu-x64.zip'])
+        m=SUITE['models']['mini']
+        pair=dict(engine=e,model=m,tested=1000,sample=dict(correct=2,state='passed'))
+        key='combo/'+m['sha']+'/'+e['sha']
+        prev=dict(tested=[pair],ci=dict(tracking={key:dict(state='verified')}))
+        self.assertEqual(pilot_engine(prev,1001),e)
+        self.assertEqual(pilot_engine(prev,1001+8*DAY),SUITE['engine'])
+        prev['ci']['tracking'][key]['state']='retired'
+        self.assertEqual(pilot_engine(prev,1001),SUITE['engine'])
+        with self.assertRaises(ValueError):evaluate(prev,dict(checked=1000,pilot=e),{},1001,'1',['challenge'])
+
     def test_decline(self):
         ok=lifecycle({},"ok",10)
         self.assertEqual(lifecycle(ok,"unknown",11)['failures'],0)

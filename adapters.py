@@ -89,7 +89,7 @@ def detect_assets(releases):
     for a in releases.get('assets',[]):
         name=a['name'].lower()
         if not a.get('digest') or not a['digest'].startswith('sha256:'):continue
-        if re.search(r'win(dows)?[-_.](?:amd64|x64|x86_64)|windows.*\.zip',name):
+        if re.search(r'win(dows)?[-_.](?:(?:cpu|vulkan|cuda[0-9.]*|hip)[-_.])?(?:amd64|x64|x86_64)|windows.*\.zip',name):
             result.add('windows')
         if re.search(r'osx|macos|darwin|\.dmg$',name):result.add('macos')
         if re.search(r'linux|ubuntu',name):result.add('linux')
