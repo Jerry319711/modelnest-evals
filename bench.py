@@ -108,10 +108,10 @@ def measure(e,w):
             for n in range(3):
                 data=dict(prompt=str(n)+' Read the following and reply concisely. '+("Local inference on a computer. "*24),n_predict=24,ignore_eos=True,temperature=0,cache_prompt=False)
                 if standalone:
-                    call(url+'/v1/completions',dict(prompt=data['prompt'],temperature=0,max_tokens=24),160)
+                    call(url+'/api/v1/generate',dict(prompt=data['prompt'],temperature=0,max_length=24,max_context_length=ctx,ban_eos_token=True),160)
                     perf=call(url+'/api/extra/perf')
-                    if not n:print('perf keys',list(perf))
-                    if min(perf['last_process_speed'],perf['last_eval_speed'])<=0 or perf['last_token_count']<3:raise ValueError('empty timing')
+                    print('timing',[(k,perf[k]) for k in ('last_process_speed','last_eval_speed','last_token_count','last_input_count')])
+                    if min(perf['last_process_speed'],perf['last_eval_speed'])<=0 or perf['last_token_count']!=24 or perf['last_input_count']<64:raise RuntimeError('empty timing')
                     rates.append([round(perf['last_process_speed'],2),round(perf['last_eval_speed'],2)])
                     continue
                 t=call(url+'/completion',data,160)['timings']

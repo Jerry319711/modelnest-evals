@@ -235,7 +235,7 @@ def main():
         inventory[key]=entry
         if not entry:continue
         print('selected',key,entry['repo'],entry['quant'])
-        if (key=='extended' and previous.get('ci',{}).get('profile_revision')!=2) or (key=='challenge' and not previous.get('ci',{}).get('architecture_revision')) or NOW-prior.get(key,{}).get("stamp",0)>=(3 if lo==3 else 1)*DAY:cases.append(key)
+        if (key=='extended' and previous.get('ci',{}).get('profile_revision')!=2) or (key=='challenge' and os.environ.get('GITHUB_EVENT_NAME')=='schedule' and not previous.get('ci',{}).get('scheduler')) or NOW-prior.get(key,{}).get("stamp",0)>=(3 if lo==3 else 1)*DAY:cases.append(key)
     if build and int(build['version'][1:])>int(SUITE['engine']['version'][1:]):
         inventory['upgrade']=build
         if prior.get("upgrade",{}).get("engine")!=build["record"]["sha"] or NOW-prior.get("upgrade",{}).get("stamp",0)>7*DAY:

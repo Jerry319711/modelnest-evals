@@ -138,6 +138,7 @@ def evaluate(prev,inventory,results,now,run,expected):
             base=results.get('fit',{}).get('sample',{})
             if state=='ok' and s.get("stream") is True and base and passes(base) and valid_sample(base,SUITE['engine']):
                 variants.append(dict(model=m,engine=e,sample=s,tested=x['stamp'],preview=inventory[k]['preview'],
+                                     date=dates.get(m['sha'],''),context=s['ctx'],
                                      preferred=bool(k=='variant' and faster(s,base) and sum(s.get('tasks',[]))>=sum(base.get('tasks',[])))))
             continue
         if state!="ok":
