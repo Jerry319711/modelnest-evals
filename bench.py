@@ -1,0 +1,112 @@
+"""Standalone Windows CPU inference and native runtime integration tests."""
+import json,sys,time,urllib.request as u,zipfile,statistics,hashlib,os,re,subprocess,shutil,tarfile,ctypes
+from pathlib import Path
+
+suite=json.loads(Path("suite.json").read_bytes())
+key=sys.argv[1]
+started=int(time.time())
+def call(url,data=None,timeout=45):
+    req=u.Request(url,None if data is None else json.dumps(data).encode(),headers={"User-Agent":"modelnest-integration","Content-Type":"application/json"})
+    with u.urlopen(req,timeout=timeout) as r:return json.load(r)
+def fetch(urls,sha,n,out):
+    for url in urls:
+        try:
+            print("fetch",url.split('/')[2],n)
+            if shutil.disk_usage('.').free<n+600000000:raise ValueError("disk")
+            h=hashlib.sha256();size=0
+            with u.urlopen(u.Request(url,headers={"User-Agent":"ModelNest-CI"}),timeout=75) as res,out.open('wb') as f:
+                if not res.url.startswith('https://'):raise ValueError('protocol')
+                while b:=res.read(2**20):
+                    size+=len(b)
+                    if size>n:raise ValueError("length")
+                    h.update(b);f.write(b)
+            if size==n and h.hexdigest()==sha:
+                print("verified",sha,size)
+                return out
+            print("mismatch",size)
+        except Exception as err:print(type(err).__name__,getattr(err,'code',''))
+    raise RuntimeError("asset not verified")
+def binary(repo,regex):
+    meta=call('https://api.github.com/repos/'+repo+'/releases/latest')
+    f=next(v for v in meta['assets'] if re.fullmatch(regex,v['name']))
+    digest=f['digest'].removeprefix('sha256:')
+    if not re.fullmatch('[a-f0-9]{64}',digest):raise ValueError("digest")
+    if not f['browser_download_url'].startswith("https://github.com/"+repo+"/releases/download/"):raise ValueError("origin")
+    archive=fetch([f['browser_download_url']],digest,f['size'],Path('dist.zip'))
+    with zipfile.ZipFile(archive) as z:
+        if z.testzip():raise ValueError("zip")
+        z.extractall('runtime')
+    return dict(tag=meta['tag_name'],asset=f['name'],sha=digest,bytes=f['size'])
+def probe():
+    if os.name=='nt':ctypes.windll.kernel32.SetErrorMode(3)
+    if key=="basalt":
+        rec=binary('jesdga95/basalt',r'basalt-v.*-windows-x64.zip')
+        exe=next(Path('runtime').rglob('basalt-device.exe'))
+        commands=[[str(exe)], [str(exe.with_name('basalt.exe')),'--help']]
+    else:
+        rec=binary('Niko1221/Strata',r'strata-control-.*-windows-x86_64.zip')
+        root=Path('runtime')
+        print([str(p) for p in root.iterdir()][:24])
+        print([str(p) for p in root.rglob('__main__.py') if 'python' not in str(p)][:12])
+        exe=next(root.rglob('python.exe'))
+        commands=[[str(exe),'-I','-c','import sys,ssl,sqlite3;print(sys.version)'],[str(exe),'-m','strata','--help']]
+    rec.update(mode='compatibility',inference=False,hardware='no-nvidia',checks=[])
+    for c in commands:
+        try:
+            p=subprocess.run(c,capture_output=True,timeout=25,stdin=subprocess.DEVNULL)
+            print("probe",Path(c[0]).name,p.returncode,(p.stdout+p.stderr)[:330])
+            rec["checks"].append(p.returncode)
+        except Exception as e:print(type(e).__name__);rec["checks"].append(-1)
+    return rec
+def measure(e,w):
+    exe=next(Path('runtime').rglob('llama-server.exe'))
+    url="http://127.0.0.1:18706"
+    ctx=2048 if w['size']>3*2**30 else 8192
+    cmd=[str(exe),'-m','test.gguf','--ctx-size',str(ctx),'-ngl','0','-t','4','--parallel','1','--port','18706','--host','127.0.0.1']
+    with Path('server.log').open('wb') as log:
+        proc=subprocess.Popen(cmd,stdout=log,stderr=log,stdin=subprocess.DEVNULL)
+        try:
+            for i in range(210):
+                if proc.poll()!=None:raise ValueError('server exited')
+                try:
+                    if call(url+'/health',timeout=2)['status']=='ok':break
+                except Exception:pass
+                time.sleep(1)
+            else:raise TimeoutError('startup')
+            score=strict=0
+            for q,a in [('只输出数字。13 加 24 等于多少？','37'),('Extract only the reference number. Record: blue book, reference 6127, shelf 9. Number:','6127')]:
+                data=dict(messages=[dict(role="user",content=q)],temperature=0,max_tokens=80,chat_template_kwargs=dict(enable_thinking=False))
+                res=call(url+'/v1/chat/completions',data,160)
+                reply=(res['choices'][0]['message'].get('content') or '').strip()
+                print("answer",repr(reply[:135]))
+                nums=re.findall(r'\d+',reply)
+                if nums and nums[-1]==a and set(nums)<=({a,'13','24'} if a=='37' else {a}) and not re.search(r'不等于|不是|not\b|incorrect',reply,re.I):score+=1
+                if reply==a:strict+=1
+            rates=[]
+            for n in range(3):
+                data=dict(prompt=str(n)+' Read the following and reply concisely. '+("Local inference on a computer. "*24),n_predict=24,ignore_eos=True,temperature=0,cache_prompt=False)
+                t=call(url+'/completion',data,160)['timings']
+                if t["predicted_n"]!=24 or t['prompt_n']<64:raise ValueError('timings')
+                rates.append([round(t[k+'_n']*1000/t[k+'_ms'],2) for k in ('prompt','predicted')])
+            print("raw prefill decode",rates)
+            return dict(state='passed' if score==2 else 'failed',version=e["version"],backend="cpu",threads=4,ctx=ctx,tests=2,correct=score,strict=strict,n=3,
+                prefill=statistics.median(x[0] for x in rates),decode=statistics.median(x[1] for x in rates))
+        finally:
+            proc.terminate();proc.wait(timeout=30)
+            print(Path('server.log').read_bytes()[-360:])
+def run():
+    if key in ['strata','basalt']:return probe()
+    w=suite['models'][key];e=suite['engine']
+    fetch(e['urls'],e['sha'],e['size'],Path('server.zip'))
+    with zipfile.ZipFile("server.zip") as z:z.extractall('runtime')
+    urls=list(reversed(w['urls']))
+    if key=="mini15":urls.insert(0,"https://huggingface.co/"+w["repo"]+"/resolve/main/"+w["file"])
+    fetch(urls,w['sha'],w['size'],Path('test.gguf'))
+    return dict(mode="inference",engine=e['sha'],model=w['sha'],sample=measure(e,w))
+try:out=run()
+except Exception as e:
+    print(type(e).__name__,str(e)[:150])
+    out=dict(mode='unavailable',reason=type(e).__name__)
+out.update(key=key,stamp=started,run=os.environ['GITHUB_RUN_ID'])
+print("RESULT",json.dumps(out))
+Path('result-'+key+'.json').write_text(json.dumps(out),'utf8')

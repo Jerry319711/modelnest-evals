@@ -1,21 +1,28 @@
-name: Runtime compatibility
-on: workflow_dispatch
+name: ModelNest integration tests
+on:
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: catalog-validation
+  cancel-in-progress: false
 jobs:
-  inspect:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [mini, qwen, mini15, glimmer30, strata, basalt, q8]
     runs-on: windows-2025
-    timeout-minutes: 10
+    timeout-minutes: 22
     steps:
-      - name: Inspect standard runner and official Windows distributions
-        shell: python
-        run: |
-          import urllib.request as u,json,zipfile,hashlib,io,shutil,re,os,subprocess,time
-          print("clock",int(time.time()),"cores",os.cpu_count(),"bytes",shutil.disk_usage(".").free,flush=True)
-          for repo,pattern in [("Niko1221/Strata","strata-control-.*windows.*zip"),("jesdga95/basalt","basalt-.*windows-x64.zip")]:
-              r=json.load(u.urlopen("https://api.github.com/repos/"+repo+"/releases/latest",timeout=30))
-              f=next(i for i in r["assets"] if re.fullmatch(pattern,i["name"]))
-              b=u.urlopen(f["browser_download_url"],timeout=90).read()
-              assert f["digest"]=="sha256:"+hashlib.sha256(b).hexdigest()
-              z=zipfile.ZipFile(io.BytesIO(b))
-              print(repo,f["name"],len(b),len(z.namelist()),[p for p in z.namelist() if p.lower().endswith((".exe","__main__.py","server.py"))][:19],flush=True)
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Run isolated checks
+        run: python -u -X utf8 bench.py ${{ matrix.test }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: result-${{ matrix.test }}
+          path: result-*.json
+          retention-days: 2
+          if-no-files-found: error
