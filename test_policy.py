@@ -34,6 +34,17 @@ class Acceptance(unittest.TestCase):
         self.assertEqual(pilot_engine(prev,1001),SUITE['engine'])
         with self.assertRaises(ValueError):evaluate(prev,dict(checked=1000,pilot=e),{},1001,'1',['challenge'])
 
+    def test_kobold_releases(self):
+        from adapters import KOBOLD,kobold_versions
+        def entry(v,pre=False):
+            a=dict(digest='sha256:'+'a'*64,size=90*2**20,
+                   browser_download_url=f'https://github.com/{KOBOLD}/releases/download/{v}/koboldcpp-nocuda.exe')
+            return dict(tag_name=v,published_at='2026-12-27',draft=False,prerelease=pre,assets=[a])
+        fake=entry('v2.0.1')
+        fake['assets'][0]['browser_download_url']='https://invalid.example/extra.exe'
+        releases=[entry('v1.9.1'),entry('v2.6',True),entry('v1.11.0'),fake,entry('v1.10.0')]
+        self.assertEqual([v['record']['version'] for v in kobold_versions(releases)],['v1.11.0','v1.10.0'])
+
     def test_decline(self):
         ok=lifecycle({},"ok",10)
         self.assertEqual(lifecycle(ok,"unknown",11)['failures'],0)

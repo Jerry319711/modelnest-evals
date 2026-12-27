@@ -59,7 +59,7 @@ def probe():
         except Exception as e:print(type(e).__name__);rec["checks"].append(-1)
     return rec
 def measure(e,w):
-    standalone=key=='kobold'
+    standalone=key in ('kobold','koboldprev')
     exe=Path("koboldcpp.exe").resolve() if standalone else next(Path('runtime').rglob('llama-server.exe'))
     url="http://127.0.0.1:18706"
     ctx=2048 if w['size']>3*2**30 else 8192
@@ -103,7 +103,7 @@ def measure(e,w):
                 try:marks.append(int(grade(reply)))
                 except ValueError:marks.append(0)
             print('json, sequence, chinese, python',marks)
-            passed_stream=streamed_followup(url,options) if rec['dialect']=='message-blocks' or key in ('variant','kobold','fit') else None
+            passed_stream=streamed_followup(url,options) if rec['dialect']=='message-blocks' or key in ('variant','kobold','koboldprev','fit') else None
             rates=[]
             for n in range(3):
                 data=dict(prompt=str(n)+' Read the following and reply concisely. '+("Local inference on a computer. "*24),n_predict=24,ignore_eos=True,temperature=0,cache_prompt=False)
@@ -126,8 +126,8 @@ def measure(e,w):
 def run():
     if key in ['strata','basalt']:return probe()
     inventory=json.loads(Path('incoming/inventory.json').read_bytes())
-    w=inventory[key] if key in ('challenge','compact','extended') else suite['models']['mini' if key=='upgrade' else 'fit' if key in ('variant','kobold') else key]
-    e=inventory[key]['record'] if key in ('upgrade','variant','kobold') else suite['engine']
+    w=inventory[key] if key in ('challenge','compact','extended') else suite['models']['mini' if key=='upgrade' else 'fit' if key in ('variant','kobold','koboldprev') else key]
+    e=inventory[key]['record'] if key in ('upgrade','variant','kobold','koboldprev') else suite['engine']
     if key in ('challenge','compact','extended'):
         from policy import valid_engine
         e=inventory['pilot']
@@ -135,7 +135,7 @@ def run():
     if key=='variant':
         from adapters import compatible
         if not compatible(e):raise ValueError('untrusted release')
-    if key=='kobold':
+    if key in ('kobold','koboldprev'):
         from adapters import standalone
         if not standalone(e):raise ValueError('untrusted release')
         fetch(e['urls'],e['sha'],e['size'],Path('koboldcpp.exe'))

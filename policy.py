@@ -74,7 +74,7 @@ def evaluate(prev,inventory,results,now,run,expected):
     if any(k in ROTATING for k in expected):require(inventory.get('pilot',SUITE['engine'])==pilot)
     def runtime(k):
         if k in ROTATING:return pilot
-        if k in ('upgrade','variant','kobold'):return inventory[k]['record']
+        if k in ('upgrade','variant','kobold','koboldprev'):return inventory[k]['record']
         return SUITE['engine']
     require(0<=now-inventory['checked']<3600)
     require(any(s["available"] for s in inventory["sources"][:2]))
@@ -88,7 +88,7 @@ def evaluate(prev,inventory,results,now,run,expected):
         require(len(json.dumps(x))<=3000 and k in expected)
         if x['mode']=='inference':
             e=runtime(k)
-            m=inventory[k] if k in ('challenge','compact','extended') else SUITE["models"]["mini" if k=="upgrade" else "fit" if k in ("variant","kobold") else k]
+            m=inventory[k] if k in ('challenge','compact','extended') else SUITE["models"]["mini" if k=="upgrade" else "fit" if k in ("variant","kobold","koboldprev") else k]
             require(x["model"]==m["sha"] and x["engine"]==e["sha"] and valid_sample(x["sample"],e))
         tests[k]=x
     engine_checks={}
@@ -149,16 +149,18 @@ def evaluate(prev,inventory,results,now,run,expected):
     for k,x in results.items():
         if k in ("strata","basalt"):continue
         e=runtime(k)
-        m=inventory[k] if k in ('challenge','compact','extended') else SUITE["models"]["mini" if k=="upgrade" else "fit" if k in ("variant","kobold") else k]
+        m=inventory[k] if k in ('challenge','compact','extended') else SUITE["models"]["mini" if k=="upgrade" else "fit" if k in ("variant","kobold","koboldprev") else k]
         if not m:continue
         identifier='combo/'+m['sha']+'/'+e['sha']
         s=x.get("sample")
         state="ok" if s and passes(s) else "failed" if s or x.get('reason')=="ValueError" else "unknown"
         tracking[identifier]=lifecycle(tracking.get(identifier,{}),state,now,30*DAY)
-        if k in ('variant','kobold'):
+        if k in ('variant','kobold','koboldprev'):
             from adapters import compatible,standalone
             require(compatible(e) if k=='variant' else standalone(e))
-            if state!='unknown':variants=[v for v in variants if v["engine"]["repo"]!=e["repo"]]
+            if state!='unknown':
+                variants=[v for v in variants if v['engine']['repo']!=e['repo'] or
+                          (k!='variant' and v['engine']['version']!=e['version'] and v['engine']['sha']!=e['sha'])]
             base=results.get('fit',{}).get('sample',{})
             if state=='ok' and s.get("stream") is True and base and passes(base) and valid_sample(base,SUITE['engine']):
                 variants.append(dict(model=m,engine=e,sample=s,tested=x['stamp'],preview=inventory[k]['preview'],
@@ -224,6 +226,10 @@ def evaluate(prev,inventory,results,now,run,expected):
         large[sha]=dict(model=m,engine=approved_engine,sample=proof['sample'],tested=proof['stamp'],date=x['date'],preview=True,
                         kvbytes=x.get('kvbytes'),context=w.get('context'),architecture=x.get('architecture'))
     extra=[p for sha,p in large.items() if tracking.get('combo/'+sha+'/'+p['engine']['sha'],{}).get('state')=='verified']
+    from adapters import KOBOLD
+    kobolds=sorted((v for v in variants if v['engine']['repo']==KOBOLD),
+                   key=lambda v:tuple(map(int,v['engine']['version'][1:].split('.'))),reverse=True)
+    variants=[v for v in variants if v['engine']['repo']!=KOBOLD]+kobolds[:2]
     ci=dict(extra=sorted(extra,key=lambda x:x['tested'],reverse=True)[:12],architecture_revision=1,compatible=variants,profile_revision=2,policy=5,pilot=pilot["version"],watch=inventory.get('watch',{}),labels=labels,references=sorted(refs.values(),key=lambda x:x['date'],reverse=True)[:100],run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
     return dict(schema=1,revision=max(now,prev["revision"]+1),created=now,expires=now+7*DAY,tested=approved,
         pool=pool,retired=sorted(retired)[-500:],sources=inventory['sources'],ci=ci)

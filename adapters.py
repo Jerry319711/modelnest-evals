@@ -83,6 +83,16 @@ def match_release(releases,repo=FORK):
             e=dict(SUITE['engine'],version=release['tag_name'],size=a['size'],urls=[a['browser_download_url']],repo=repo,sha=a['digest'][7:])
             if compatible(e) or standalone(e):return dict(record=e,preview=release['prerelease'],published=release['published_at'])
 
+def kobold_versions(releases):
+    versions={}
+    for release in releases:
+        if release.get('prerelease') or release.get('draft'):continue
+        candidate=match_release([release],KOBOLD)
+        if not candidate or not standalone(candidate['record']):continue
+        version=tuple(map(int,candidate['record']['version'][1:].split('.')))
+        versions[version]=candidate
+    return [versions[k] for k in sorted(versions,reverse=True)[:2]]
+
 def detect_assets(releases):
     # Metadata-only discovery. No command in an API response is ever executed.
     result=set()
