@@ -35,6 +35,56 @@ def strata(items):
                 pp,tg=pair.groups()
             yield fact('strata','mistral5',gpu,m[2],'IQ3_S',tag,'60–64K' if mode=='change' else '64K',pp,tg,v['published_at'],
                 'https://github.com/Niko1221/Strata/releases/tag/'+tag,'普通解码 · GSQ-RCO')
+def fleet(items):
+    """Read single-stream paired results only. Never mix draft/aggregate with plain."""
+    for v in items:
+        tag=v.get('tag_name','')
+        if not re.fullmatch(r'v\d+\.\d+\.\d+',tag) or v.get('prerelease') or v.get('draft'):continue
+        b=v.get('body') or ''
+        url='https://github.com/Niko1221/Strata/releases/tag/'+tag
+        mode=None;pending=None
+        for line in b.splitlines():
+            if not line.startswith('|'):
+                mode=None;pending=None
+                continue
+            f=[s.replace('*','').replace(chr(96),'').strip() for s in line.strip().strip('|').split('|')]
+            if len(f)<3:continue
+            if f[0]=='GPU (VRAM / Backend)' and 'NemoChonk-Nano-95B-A7B' in b:
+                mode='nemo'
+                quants={i:q[1] for i,c in enumerate(f) if (q:=re.fullmatch(r'(IQ\d_[A-Z]+) \([\d.]+ GiB\) PP64K / Plain / DMTP-5',c))}
+                continue
+            if f[0]=='GPU (VRAM / Arch / OS)' and 'Qwen4-35B-A3B' in b and tag[1:]+' AFTER' in f:
+                mode='qwen';pending=None;continue
+            if mode=='nemo':
+                m=re.fullmatch(r'([\w -]+?) \((\d+) GB / [^)]*\)',f[0])
+                if not m:continue
+                gpu=re.sub(r' \d+ GB$','',m[1])
+                for i,q in quants.items():
+                    rates=re.match(r'([\d,.]+)\s*/\s*([\d,.]+)(?:\s|/|$)',f[i] if i<len(f) else '')
+                    if rates:
+                        try:yield fact('strata','mistral5',gpu,m[2],q,tag,'64K',*rates.groups(),v['published_at'],url,'普通解码 · GSQ-RCO')
+                        except ValueError:continue
+            elif mode=='qwen' and len(f)==6:
+                if f[0]:pending=None
+                m=re.fullmatch(r'NVIDIA ([\w -]+?) \((\d+) GB, [^)]*, (Linux|Win)\)',f[0])
+                rate=re.match(r'([\d,.]+)(?:\s|$)',f[4])
+                if m and re.fullmatch(r'(Compact|Balanced|Ultra)(-v\d+)?',f[1]) and f[2]=='4K / 16K Prompt Reading' and rate:
+                    pending=(m,f[1],rate[1])
+                elif pending and not f[0] and pending[1]==f[1] and rate and re.match('^Plain (Writing|/)',f[2]):
+                    m,q,p=pending;pending=None
+                    try:yield fact('strata','qwen4',m[1],m[2],q,tag,'4K',p,rate[1],v['published_at'],url,m[3]+' · 普通解码 · PLE 精度未标明')
+                    except ValueError:continue
+                else:pending=None
+
+def release_rates(items):
+    seen=set()
+    for row in sorted([*fleet(items),*strata(items)],key=lambda x:x['date'],reverse=True):
+        row['gpu']=re.sub(r' \d+ GB$','',row['gpu'])
+        k=tuple(row[i] for i in ('gpu','gb','quant','family','tag','context'))
+        if k not in seen:
+            seen.add(k)
+            yield row
+
 def issue(item):
     b=item['body'].replace('*','')
     if 'Qwen4-35B-A3B-NVFP4.basalt' not in b or 'RTX 5080, 16303 MiB' not in b or '63 GiB total' not in b:return
@@ -66,11 +116,11 @@ def ink(doc):
         'https://gist.github.com/felix021/'+GIST,'CUDA · PP512/TG128 · 不代表 Vulkan')
 def collect():
     api='https://api.github.com/'
-    jobs={'strata':lambda:strata(get(api+'repos/Niko1221/Strata/releases?per_page=18')),
+    jobs={'strata':lambda:release_rates(get(api+'repos/Niko1221/Strata/releases?per_page=35')),
           'basalt':lambda:issue(get(api+'repos/jesdga95/basalt/issues/4175')),
           'glimmer':lambda:glimmer(get(api+'repos/Niko1221/Strata/issues/11290')),
           'inkling':lambda:ink(get(api+'gists/'+GIST)),
           'lab':lambda:lab(urllib.request.urlopen(urllib.request.Request(ETH,headers={'User-Agent':'ModelNest-integration/1'}),timeout=14).read(1500000).decode())}
     found=group(jobs,lambda k:list(jobs[k]()))
     print('measurements',{k:len(r) for k,r in found.items()})
-    return [row for k in jobs for row in found.get(k,[])][:85]
+    return [row for k in sorted(jobs,key=lambda k:k=='strata') for row in found.get(k,[])][:96]
