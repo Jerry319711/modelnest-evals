@@ -211,7 +211,7 @@ def evaluate(prev,inventory,results,now,run,expected):
     refs={}
     for x in old.get('references',[])+inventory.get('references',[]):
         if not 0<=now-x['checked']<14*DAY:continue
-        if not re.fullmatch('https://(github.com|gist.github.com|eth-lab.com)/[A-Za-z0-9_./-]+',x['url']):continue
+        if not re.fullmatch(r'https://(?:(?:github\.com|gist\.github\.com|eth-lab\.com)/[A-Za-z0-9_./-]+|omlx\.ai/benchmarks/performance/[A-Za-z0-9_-]{4,32})',x['url']):continue
         if not (0<x['decode']<100000 and 0<x['prefill']<1000000):continue
         refs[(x['engine'],x['family'],x['gpu'],x['gb'],x['quant'],x['tag'],x['context'])]=x
     labels=dict(old.get('labels',{}))
