@@ -1,0 +1,510 @@
+{
+  "candidates": 490,
+  "engines": {
+    "basalt": "verified",
+    "strata": "verified"
+  },
+  "excluded": {
+    "combo/81b64d05a23b17b34c475f42b3e72fbde62d4b92cc34541f7a8031d0752deafa/9a613678a57fafeae58a8db4614628d9d16f793c8d4ab9c4b201a0e61981edd5": "quarantine",
+    "combo/82d72ba2decf548fc9d779d58f981723cf97d8c6db65f683833fa87aff1684f7/3b6294cce190079e62d8d331557991d0ce88108451f1d34b4b187679eb6e1f4a": "retired",
+    "combo/eb7dd6f74da5ffb056e825131e7eaf7f3a7d225dabfab216a1b540696521dde6/00c6c040dd4937e81dd1a0c9960a2e7c26d6b72eb80c0c69d4c42e1f679c21fc": "quarantine"
+  },
+  "index_sha256": "16f6a2a21aaa41bef32b25436f6a9e709bfce51e558415ec6a049046f892e9aa",
+  "plans": 5,
+  "revision": 1798431343,
+  "run": "52222208688",
+  "tests": {
+    "basalt": {
+      "checks": [
+        1,
+        0
+      ],
+      "mode": "compatibility",
+      "run": "52081797193",
+      "stamp": 1798360310,
+      "tag": "v0.11.0"
+    },
+    "bonsai17": {
+      "engine": "3b6294cce190079e62d8d331557991d0ce88108451f1d34b4b187679eb6e1f4a",
+      "mode": "inference",
+      "model": "3d7c6c90dd98717a203adb22d5eacd2581850e40aa5327e144b97766cae5f7e3",
+      "run": "52136187308",
+      "sample": {
+        "adapter": {
+          "arch": "",
+          "dialect": "default",
+          "template": "30a75d10e60b57e2f260420163dd59720dacf9f63b9a8de070d65dd80a7b30f7"
+        },
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 8192,
+        "decode": 28.13,
+        "n": 3,
+        "prefill": 39.6,
+        "state": "passed",
+        "stream": true,
+        "strict": 0,
+        "tasks": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "tests": 2,
+        "threads": 4,
+        "version": "b13729"
+      },
+      "stamp": 1798388210
+    },
+    "bonsai4": {
+      "engine": "3b6294cce190079e62d8d331557991d0ce88108451f1d34b4b187679eb6e1f4a",
+      "mode": "inference",
+      "model": "4524b3f997f0f06444e568d1f26e2efd69effa3218c7ad3047432fb171e42168",
+      "run": "52136187308",
+      "sample": {
+        "adapter": {
+          "arch": "",
+          "dialect": "default",
+          "template": "30a75d10e60b57e2f260420163dd59720dacf9f63b9a8de070d65dd80a7b30f7"
+        },
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 8192,
+        "decode": 22.64,
+        "n": 3,
+        "prefill": 29.77,
+        "state": "passed",
+        "stream": true,
+        "strict": 2,
+        "tasks": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "tests": 2,
+        "threads": 4,
+        "version": "b13729"
+      },
+      "stamp": 1798388205
+    },
+    "bonsai8": {
+      "engine": "3b6294cce190079e62d8d331557991d0ce88108451f1d34b4b187679eb6e1f4a",
+      "mode": "inference",
+      "model": "284a335aa3fb2ced3b1b01fcb40b08aa783e3b70832767f0dd2e3fdfa134bd54",
+      "run": "52136187308",
+      "sample": {
+        "adapter": {
+          "arch": "",
+          "dialect": "default",
+          "template": "30a75d10e60b57e2f260420163dd59720dacf9f63b9a8de070d65dd80a7b30f7"
+        },
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 8192,
+        "decode": 6.17,
+        "n": 3,
+        "prefill": 8.11,
+        "state": "passed",
+        "stream": true,
+        "strict": 2,
+        "tasks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "tests": 2,
+        "threads": 4,
+        "version": "b13729"
+      },
+      "stamp": 1798388207
+    },
+    "challenge": {
+      "engine": "0fe30e1333eaf1ffa085372efd5b1830edf431259450a5ce5db07f465c0b0c68",
+      "mode": "inference",
+      "model": "c5415f8989bf88a8288f1b55a3cc371af53c07b0faa220a63bd7a990cfaba078",
+      "run": "52152550419",
+      "sample": {
+        "adapter": {
+          "arch": "",
+          "dialect": "thinking-switch",
+          "template": "6e54652d84d698ebb3b7b2172204b6eeafd7f27533e006c8c1ebf8e743a7fd99"
+        },
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 8192,
+        "decode": 14.09,
+        "n": 3,
+        "prefill": 30.73,
+        "state": "passed",
+        "stream": null,
+        "strict": 2,
+        "tasks": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "tests": 2,
+        "threads": 4,
+        "version": "b13733"
+      },
+      "stamp": 1798396175
+    },
+    "compact": {
+      "engine": "00c6c040dd4937e81dd1a0c9960a2e7c26d6b72eb80c0c69d4c42e1f679c21fc",
+      "mode": "inference",
+      "model": "eb7dd6f74da5ffb056e825131e7eaf7f3a7d225dabfab216a1b540696521dde6",
+      "run": "52222208688",
+      "sample": {
+        "adapter": {
+          "arch": "",
+          "dialect": "thinking-switch",
+          "template": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80"
+        },
+        "backend": "cpu",
+        "correct": 1,
+        "ctx": 8192,
+        "decode": 36.61,
+        "n": 3,
+        "prefill": 142.47,
+        "state": "failed",
+        "stream": null,
+        "strict": 1,
+        "tasks": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "tests": 2,
+        "threads": 4,
+        "version": "b13735"
+      },
+      "stamp": 1798431099
+    },
+    "extended": {
+      "engine": "00c6c040dd4937e81dd1a0c9960a2e7c26d6b72eb80c0c69d4c42e1f679c21fc",
+      "mode": "inference",
+      "model": "f6533d05a0f01d6187160a51dc43e136b39dcc69485c2b819fda7ade0f4611ea",
+      "run": "52184059029",
+      "sample": {
+        "adapter": {
+          "arch": "",
+          "dialect": "message-blocks",
+          "strategy": "continue-visible",
+          "template": "a04653367fbabaf38e91c426b8572ec18b1342dee6675caa8ce9564b6877da94",
+          "token": 200008
+        },
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 2048,
+        "decode": 6.04,
+        "n": 3,
+        "prefill": 17.69,
+        "state": "passed",
+        "stream": true,
+        "strict": 2,
+        "tasks": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "tests": 2,
+        "threads": 4,
+        "version": "b13735"
+      },
+      "stamp": 1798412003
+    },
+    "fit": {
+      "engine": "3b6294cce190079e62d8d331557991d0ce88108451f1d34b4b187679eb6e1f4a",
+      "mode": "inference",
+      "model": "ec2d5801640099e97d8d7e8003ad4d81f336e757811f03a26173dddf386602fd",
+      "run": "52094188126",
+      "sample": {
+        "adapter": {
+          "arch": "",
+          "dialect": "thinking-switch",
+          "template": "6e54652d84d698ebb3b7b2172204b6eeafd7f27533e006c8c1ebf8e743a7fd99"
+        },
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 8192,
+        "decode": 22.3,
+        "n": 3,
+        "prefill": 56.65,
+        "state": "passed",
+        "stream": true,
+        "strict": 2,
+        "tasks": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "tests": 2,
+        "threads": 4,
+        "version": "b13729"
+      },
+      "stamp": 1798366934
+    },
+    "glimmer30": {
+      "engine": "3b6294cce190079e62d8d331557991d0ce88108451f1d34b4b187679eb6e1f4a",
+      "mode": "inference",
+      "model": "918bf98a2073289dae48e07bfcd3de764140a68ae1fda41e472cc99328ad4de1",
+      "run": "52082223283",
+      "sample": {
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 2048,
+        "decode": 0.83,
+        "n": 3,
+        "prefill": 4.27,
+        "state": "passed",
+        "strict": 2,
+        "tests": 2,
+        "threads": 4,
+        "version": "b13729"
+      },
+      "stamp": 1798360537
+    },
+    "kobold": {
+      "engine": "29485b8d5310a56e0c764e5ec493f8dc09a18e48f43559cb5876ba22e70e1cb8",
+      "mode": "inference",
+      "model": "ec2d5801640099e97d8d7e8003ad4d81f336e757811f03a26173dddf386602fd",
+      "run": "52094188126",
+      "sample": {
+        "adapter": {
+          "dialect": "openai",
+          "strategy": "jinja"
+        },
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 8192,
+        "decode": 26.94,
+        "n": 3,
+        "prefill": 57.46,
+        "state": "passed",
+        "stream": true,
+        "strict": 2,
+        "tasks": [
+          1,
+          1,
+          1,
+          0
+        ],
+        "tests": 2,
+        "threads": 4,
+        "version": "v1.127.1"
+      },
+      "stamp": 1798366930
+    },
+    "koboldprev": {
+      "engine": "6943814a54ffdbf7b28d9097882cce866bbca237c35598ba91881932bf2234ac",
+      "mode": "inference",
+      "model": "ec2d5801640099e97d8d7e8003ad4d81f336e757811f03a26173dddf386602fd",
+      "run": "52094188126",
+      "sample": {
+        "adapter": {
+          "dialect": "openai",
+          "strategy": "jinja"
+        },
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 8192,
+        "decode": 21.05,
+        "n": 3,
+        "prefill": 38.15,
+        "state": "passed",
+        "stream": true,
+        "strict": 2,
+        "tasks": [
+          1,
+          1,
+          1,
+          0
+        ],
+        "tests": 2,
+        "threads": 4,
+        "version": "v1.126.2"
+      },
+      "stamp": 1798366932
+    },
+    "mini": {
+      "engine": "3b6294cce190079e62d8d331557991d0ce88108451f1d34b4b187679eb6e1f4a",
+      "mode": "inference",
+      "model": "81b64d05a23b17b34c475f42b3e72fbde62d4b92cc34541f7a8031d0752deafa",
+      "run": "52222208688",
+      "sample": {
+        "adapter": {
+          "arch": "",
+          "dialect": "thinking-switch",
+          "template": "86c78150a71c4c5b597cb8571c0d48b9a5c10f89cd54c02e02343ceb0bac5c0a"
+        },
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 8192,
+        "decode": 58.23,
+        "n": 3,
+        "prefill": 258.44,
+        "state": "passed",
+        "stream": null,
+        "strict": 1,
+        "tasks": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "tests": 2,
+        "threads": 4,
+        "version": "b13729"
+      },
+      "stamp": 1798431100
+    },
+    "mini15": {
+      "mode": "unavailable",
+      "reason": "ValueError",
+      "run": "52082223283",
+      "stamp": 1798360541
+    },
+    "q14": {
+      "engine": "3b6294cce190079e62d8d331557991d0ce88108451f1d34b4b187679eb6e1f4a",
+      "mode": "inference",
+      "model": "500a8806e85ee9c83f3ae08420295592451379b4f8cf2d0f41c15dffeb6b81f0",
+      "run": "52081797193",
+      "sample": {
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 2048,
+        "decode": 3.46,
+        "n": 3,
+        "prefill": 8.53,
+        "state": "passed",
+        "strict": 2,
+        "tests": 2,
+        "threads": 4,
+        "version": "b13729"
+      },
+      "stamp": 1798360296
+    },
+    "q8": {
+      "engine": "3b6294cce190079e62d8d331557991d0ce88108451f1d34b4b187679eb6e1f4a",
+      "mode": "inference",
+      "model": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785",
+      "run": "52081797193",
+      "sample": {
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 2048,
+        "decode": 7.65,
+        "n": 3,
+        "prefill": 27.37,
+        "state": "passed",
+        "strict": 2,
+        "tests": 2,
+        "threads": 4,
+        "version": "b13729"
+      },
+      "stamp": 1798360294
+    },
+    "qwen": {
+      "engine": "3b6294cce190079e62d8d331557991d0ce88108451f1d34b4b187679eb6e1f4a",
+      "mode": "inference",
+      "model": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+      "run": "52081797193",
+      "sample": {
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 8192,
+        "decode": 46.01,
+        "n": 3,
+        "prefill": 129.92,
+        "state": "passed",
+        "strict": 0,
+        "tests": 2,
+        "threads": 4,
+        "version": "b13729"
+      },
+      "stamp": 1798360297
+    },
+    "strata": {
+      "checks": [
+        0,
+        0
+      ],
+      "mode": "compatibility",
+      "run": "52081797193",
+      "stamp": 1798360299,
+      "tag": "v0.2.44"
+    },
+    "upgrade": {
+      "engine": "dd28a4ee4d7915d3b41505f4d7319091707874d8fdfe9d1420a238f465793b03",
+      "mode": "inference",
+      "model": "81b64d05a23b17b34c475f42b3e72fbde62d4b92cc34541f7a8031d0752deafa",
+      "run": "52222208688",
+      "sample": {
+        "adapter": {
+          "arch": "",
+          "dialect": "thinking-switch",
+          "template": "86c78150a71c4c5b597cb8571c0d48b9a5c10f89cd54c02e02343ceb0bac5c0a"
+        },
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 8192,
+        "decode": 51.5,
+        "n": 3,
+        "prefill": 160.29,
+        "state": "passed",
+        "stream": null,
+        "strict": 1,
+        "tasks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "tests": 2,
+        "threads": 4,
+        "version": "b13741"
+      },
+      "stamp": 1798431100
+    },
+    "variant": {
+      "engine": "54764a521cb594314efdf6b538b459c5101d874a2620e59ce2ebeee3bf1b8d5e",
+      "mode": "inference",
+      "model": "ec2d5801640099e97d8d7e8003ad4d81f336e757811f03a26173dddf386602fd",
+      "run": "52092878297",
+      "sample": {
+        "adapter": {
+          "arch": "",
+          "dialect": "thinking-switch",
+          "template": "6e54652d84d698ebb3b7b2172204b6eeafd7f27533e006c8c1ebf8e743a7fd99"
+        },
+        "backend": "cpu",
+        "correct": 2,
+        "ctx": 8192,
+        "decode": 22.42,
+        "n": 3,
+        "prefill": 56.32,
+        "state": "passed",
+        "stream": true,
+        "strict": 2,
+        "tasks": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "tests": 2,
+        "threads": 4,
+        "version": "b13683-mix-c46bd51"
+      },
+      "stamp": 1798366261
+    }
+  },
+  "tracked": 23,
+  "week": "2026-W53"
+}
