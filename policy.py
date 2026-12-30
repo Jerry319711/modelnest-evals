@@ -17,21 +17,6 @@ def tracks(inventory,old,now):
             out[key]=prev
     return out
 
-def desktop(ci,retired):
-    # Only the public, anonymous planner output. Never executable recipes.
-    sheet=json.loads(Path('desktop.json').read_bytes())
-    deny=set(retired)
-    blocked=('failed','retired','quarantine','withdrawn')
-    deny.update(x.get('sha') for x in [*ci['matrix'],*ci.get('special_cards',{}).values()] if x.get('state') in blocked)
-    reject=set()
-    for i,(name,q,engine,ctx,size,sha,recipe,key) in enumerate(sheet['rows']):
-        if key=='omlx':key='omlx26'
-        track=ci.get('tracks',{}).get(key)
-        if sha in deny or track and track.get('state')!='matched' or ci['engines'].get(key,{}).get('state') in blocked:reject.add(i)
-    for band in sheet['grid'].values():
-        for ram,ids in band.items():band[ram]=[i for i in ids if i not in reject]
-    return sheet
-
 def require(x):
     if not x:raise ValueError('invalid evidence')
 def valid_file(x):

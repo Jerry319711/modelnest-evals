@@ -61,9 +61,10 @@ def main():
         doc['ci']['clock']=dict(receipt,timer=timer) if timer else old.get('clock')
         doc['ci']['cron']=receipt if native else old.get('cron')
         doc['ci']['scheduler']=receipt if native or timer else old.get('scheduler')
-        from policy import desktop
-        doc['ci']['desktop']=desktop(doc['ci'],doc['retired'])
-        if len(bytes_for(doc))>845000:doc['ci'].pop('desktop')
+        from planner import generate
+        sheet=doc['ci']['desktop']=generate(doc)
+        print('Fresh baseline',sheet['revision'],'eligible weights',sheet['evaluated'],'hardware profiles',sheet['profiles'],'ranked variants',len(sheet['rows']))
+        require(sheet['revision']==doc['revision'] and sheet['profiles']>0 and len(bytes_for(doc))<845000)
         check(doc)
         sig=base64.b64encode(signing.sign(bytes_for(doc))).decode()
         raw=(json.dumps(dict(doc=doc,signature=sig),ensure_ascii=False,separators=(',',':'))+'\n').encode()

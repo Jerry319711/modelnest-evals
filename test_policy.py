@@ -4,11 +4,17 @@ from release import check
 
 class PinTests(unittest.TestCase):
     def test_desktop(self):
-        ci=dict(matrix=[],engines={'strata':{'state':'retired'}})
-        table=desktop(ci,[])
-        ids={i for bands in table['grid'].values() for rows in bands.values() for i in rows}
-        self.assertFalse(any(table["rows"][i][-1]=="strata" for i in ids))
-        self.assertTrue(any(table["rows"][i][-1]=="basalt" for i in ids))
+        from planner import supported,rank,gguf
+        row=['sample','Q4','Strata',64,1000000,'a'*64,'glim3','strata']
+        ci=dict(tracks={'strata':dict(state='matched',checked=100)},matrix=[],tracking={'pin/strata':dict(state='verified',last=100)},engines={'strata':{'state':'retired'}})
+        self.assertFalse(supported(ci,'8.6',row,101,set()))
+        ci['engines']['strata']['state']='verified'
+        self.assertTrue(supported(ci,'8.6',row,101,set()))
+        self.assertFalse(supported(ci,'8.6',row,101,{row[5]}))
+        self.assertEqual(rank([(4,row),(7,row)]),[row])
+        item=dict(repo='studio/new-GGUF',version='Q4_K_M',file=dict(size=7*2**30,sha='a'*64,context=65536))
+        self.assertFalse(gguf(item,8,32))
+        self.assertTrue(gguf(item,12,32))
     def test_tracks(self):
         from discovery import TRACKS
         digest="sha256:"+TRACKS['strata'][3]
