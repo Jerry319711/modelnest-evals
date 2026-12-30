@@ -4,7 +4,8 @@ from pathlib import Path
 from model_inventory import MICRO
 
 suite=json.loads(Path("suite.json").read_bytes())
-key=sys.argv[1]
+key=sys.argv[1] if __name__=='__main__' else None
+server=None
 started=int(time.time())
 def call(url,data=None,timeout=45):
     req=u.Request(url,None if data is None else json.dumps(data).encode(),headers={"User-Agent":"modelnest-integration","Content-Type":"application/json"})
@@ -71,7 +72,8 @@ def measure(e,w):
     cmd.append('--jinja')
     if key=='glimmer30':cmd.extend(['--reasoning-budget','0'])
     with Path('server.log').open('wb') as log:
-        proc=subprocess.Popen(cmd,stdout=log,stderr=log,stdin=subprocess.DEVNULL)
+        global server
+        server=proc=subprocess.Popen(cmd,stdout=log,stderr=log,stdin=subprocess.DEVNULL)
         try:
             for i in range(210):
                 if proc.poll()!=None:raise ValueError('server exited')
@@ -147,10 +149,29 @@ def run():
     if key=="mini15":urls.insert(0,"https://huggingface.co/"+w["repo"]+"/resolve/main/"+w["file"])
     fetch(urls,w['sha'],w['size'],Path('test.gguf'))
     return dict(mode="inference",engine=e['sha'],model=w['sha'],sample=measure(e,w))
-try:out=run()
-except Exception as e:
-    print(type(e).__name__,str(e)[:150])
-    out=dict(mode='unavailable',reason=type(e).__name__)
-out.update(key=key,stamp=started,run=os.environ['GITHUB_RUN_ID'])
-print("RESULT",json.dumps(out))
-Path('result-'+key+'.json').write_text(json.dumps(out),'utf8')
+def bounded(probe,seconds=17*60):
+    # Reserve time for the receipt and artifact upload before the job's 22 minute cutoff.
+    from threading import Thread
+    result=[]
+    def worker():
+        try:result.append(probe())
+        except Exception as e:
+            print(type(e).__name__,str(e)[:150])
+            result.append(dict(mode='unavailable',reason=type(e).__name__))
+    t=Thread(target=worker,daemon=True)
+    t.start()
+    t.join(seconds)
+    if t.is_alive():
+        p=server
+        if p is not None and p.poll() is None:
+            try:p.kill();p.wait(timeout=5)
+            except (OSError,subprocess.TimeoutExpired):pass
+        return dict(mode='unavailable',reason='BenchmarkTimeout')
+    if not result:raise RuntimeError("probe exited without evidence")
+    return result[0]
+
+if __name__=='__main__':
+    out=bounded(run)
+    out.update(key=key,stamp=started,run=os.environ['GITHUB_RUN_ID'])
+    print("RESULT",json.dumps(out))
+    Path('result-'+key+'.json').write_text(json.dumps(out),'utf8')

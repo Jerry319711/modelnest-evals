@@ -3,6 +3,16 @@ from policy import *
 from release import check
 
 class PinTests(unittest.TestCase):
+    def test_bounded_probe(self):
+        import bench,threading
+        stop=threading.Event()
+        try:
+            slow=bench.bounded(lambda:stop.wait(10),0.05)
+            self.assertEqual(slow,{'mode':'unavailable','reason':'BenchmarkTimeout'})
+            self.assertNotIn('sample',slow)
+            self.assertEqual(bench.bounded(lambda:dict(mode='compatibility'),3),dict(mode='compatibility'))
+        finally:stop.set()
+
     def test_desktop(self):
         from planner import supported,rank,gguf
         row=['sample','Q4','Strata',64,1000000,'a'*64,'glim3','strata']

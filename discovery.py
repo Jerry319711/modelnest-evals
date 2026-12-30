@@ -274,7 +274,7 @@ def main():
         # New lineage or new runtime triggers a trial without waiting for the periodic retest.
         fresh=entry['sha'] not in {r['file']['sha'] for r in previous.get('pool',[]) if r.get('kind')=='weight'}
         initial=previous.get('ci',{}).get('desktop',{}).get('policy')!=2
-        if initial or fresh or (key=='extended' and previous.get('ci',{}).get('pilot')!=inventory['pilot']['version']) or (key=='challenge' and (inventory['clock'] and not previous.get('ci',{}).get('clock') or os.environ.get('GITHUB_EVENT_NAME')=='schedule' and not previous.get('ci',{}).get('cron'))) or NOW-prior.get(key,{}).get("stamp",0)>=(3 if lo==3 else 1)*DAY:cases.append(key)
+        if initial or fresh or prior.get(key,{}).get('reason')=='BenchmarkTimeout' or (key=='extended' and previous.get('ci',{}).get('pilot')!=inventory['pilot']['version']) or (key=='challenge' and (inventory['clock'] and not previous.get('ci',{}).get('clock') or os.environ.get('GITHUB_EVENT_NAME')=='schedule' and not previous.get('ci',{}).get('cron'))) or NOW-prior.get(key,{}).get("stamp",0)>=(3 if lo==3 else 1)*DAY:cases.append(key)
     if build and int(build['version'][1:])>int(SUITE['engine']['version'][1:]):
         inventory['upgrade']=build
         if prior.get("upgrade",{}).get("engine")!=build["record"]["sha"] or NOW-prior.get("upgrade",{}).get("stamp",0)>7*DAY:
