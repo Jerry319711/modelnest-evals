@@ -3,6 +3,12 @@ from policy import *
 from release import check
 
 class PinTests(unittest.TestCase):
+    def test_desktop(self):
+        ci=dict(matrix=[],engines={'strata':{'state':'retired'}})
+        table=desktop(ci,[])
+        ids={i for bands in table['grid'].values() for rows in bands.values() for i in rows}
+        self.assertFalse(any(table["rows"][i][-1]=="strata" for i in ids))
+        self.assertTrue(any(table["rows"][i][-1]=="basalt" for i in ids))
     def test_tracks(self):
         from discovery import TRACKS
         digest="sha256:"+TRACKS['strata'][3]

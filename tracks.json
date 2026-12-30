@@ -100,5 +100,29 @@
     "v0.11.0",
     "basalt-v0.11.0-windows-x64.zip",
     "9858b53058cb57808cb44b49049cc90360767dee3efe430eceeefa06fdb1db65"
+  ],
+  "pascal_shape": [
+    "Niko1221/Strata",
+    "v0.2.42",
+    "strata-glimmer-0.1.94-windows-x86_64-cuda-cuda12.tar.gz",
+    "31316cba35ed0306d9c26973ff0fc4bd1b0f90db1446fd1f77cd113a937e1064"
+  ],
+  "pascal_compact_shape": [
+    "Niko1221/Strata",
+    "v0.2.42",
+    "strata-q4-lite-0.1.94-windows-x86_64-cuda-cuda12.tar.gz",
+    "4200544aaef46b9e4d78bda8d009ee45d5b27ef7a0c440228ad6e711e1bb5e3d"
+  ],
+  "pascal_nemo_shape": [
+    "Niko1221/Strata",
+    "v0.2.42",
+    "strata-nemochonk-0.1.94-windows-x86_64-cuda-cuda12.tar.gz",
+    "da5ed72c2db773a93f4e4794f6970f77909c1240075cde5f35ed1911e339688d"
+  ],
+  "pascal_ink_shape": [
+    "Niko1221/Strata",
+    "v0.2.33",
+    "strata-inkling-0.1.83-windows-x86_64-cuda-cuda12.tar.gz",
+    "ee33c41d3f85abe4e5104b50d962c9fc30de5a909fec520c96a0b7540e61c795"
   ]
 }
