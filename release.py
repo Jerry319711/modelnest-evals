@@ -71,12 +71,16 @@ def main():
         require(len(raw)<850000)
         file.write_bytes(raw)
         require(read(file)==doc)
-        git("-C","data","add","--","index.json")
+        # Only a wake-up hint. Consumers still verify the full Ed25519 document.
+        hint=json.dumps(dict(revision=doc['revision'],expires=doc['expires'])).encode()
+        (file.parent/'revision.json').write_bytes(hint)
+        git("-C","data","add","--","index.json","revision.json")
         git("-C","data","-c","user.name=ModelNest CI","-c","user.email=41898282+github-actions[bot]@users.noreply.github.com","commit","-m","Signed catalog "+str(doc['revision']))
         git("-C","data","push","origin","HEAD:main")
         git("-C","data","fetch","origin","main")
         content=subprocess.check_output(["git","-C","data","show","FETCH_HEAD:index.json"],cwd=root)
         require(content==raw)
+        require(subprocess.check_output(['git','-C','data','show','FETCH_HEAD:revision.json'],cwd=root)==hint)
         # Publish comparable aggregates only. This report carries no install instructions.
         ci=doc['ci']
         week=time.strftime('%G-W%V',time.gmtime(doc['created']))

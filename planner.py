@@ -9,7 +9,7 @@ DAY=86400
 BLOCK={'withdrawn','quarantine','retired','failed'}
 SUPPORT=json.loads(Path('support.json').read_bytes())
 def family(name):
-    return re.sub('[^a-z0-9]','',re.sub(r'(?i)^(?:muse[-_ ]|unsloth[-_ ])|[-_ ]?(?:gguf|a3b)$','',name.lower()))
+    return re.sub('[^a-z0-9]','',re.sub(r'(?i)^(?:muse[-_ ]|unsloth[-_ ])|(?:[-_ ](?:gsq|rco|gguf|a3b))+$','',name.lower()))
 
 def base_date(s,now):
     try:return (dt.datetime.fromtimestamp(now,dt.timezone.utc).date()-dt.date.fromisoformat(s)).days
@@ -64,7 +64,7 @@ def value(row,v,ram,threads,info,refs,now,apple):
     meta=(info or {}).get('architecture') or {}
     p=re.search(r'(?i)(?<!\d)(\d+(?:\.\d+)?)b\b',name.replace('_','-'))
     params=(meta.get('parameters') or 0)/1e9 or (float(p[1]) if p else scale*1.55)
-    score=6*math.log2(1+min(50,params))+3.6*math.log2(max(1,k))+min(k/8,4)
+    score=6*math.log2(1+min(50,params))+2.9*math.log2(max(1,k))+min(k/8,4)
     if info:
         age=base_date(info['date'],now)
         score+=9*math.exp(-age/75)+min(3,math.log1p(info.get('likes') or 0)/2)
@@ -72,7 +72,7 @@ def value(row,v,ram,threads,info,refs,now,apple):
         if info.get('parent','').split('/')[0].lower() in {'qwen','mistralai','ibm-granite','openbmb','google','microsoft','deepseek-ai','liquidai'}:score+=3
     else:score+=8
     bits=re.search(r'(?i)(?:Q|IQ|^)([34568])',q)
-    if bits:score-=1.8*abs(5-int(bits[1]))
+    if bits:score-=1.5*abs(5-int(bits[1]))
     if 'Q2' in q:score-=7
     if apple:score-=6*scale/ram
     elif v:
@@ -85,20 +85,22 @@ def value(row,v,ram,threads,info,refs,now,apple):
         break
     return score
 
-def rank(scored):
+def rank(scored,origins=None):
+    def group(row):
+        return (origins or {}).get(row[5],family(row[0]))
     # Limit repeated quants, preserve alternatives even if a backend misses top 3.
     ordered=sorted(scored,key=lambda x:(-x[0],identity(x[1])))
     pairs=set();shortlist=[];counts=Counter()
     for points,row in ordered:
-        f,key,*_=identity(row)
+        f,key=group(row),row[-1]
         if (key,f) in pairs or counts[key]>=4:continue
         pairs.add((key,f));counts[key]+=1;shortlist.append((points,row))
     picked=[];families=set();engines=set()
     while len(picked)<3:
-        options=[(points+3*(row[-1] not in engines),row) for points,row in shortlist if family(row[0]) not in families]
+        options=[(points+3*(row[-1] not in engines),row) for points,row in shortlist if group(row) not in families]
         if not options:break
         _,row=max(options,key=lambda z:z[0])
-        picked.append(row);families.add(family(row[0]));engines.add(row[-1])
+        picked.append(row);families.add(group(row));engines.add(row[-1])
     return picked+[row for _,row in shortlist if row not in picked]
 
 def cpu_options(doc,ram,threads,denied):
@@ -118,6 +120,21 @@ def cpu_options(doc,ram,threads,denied):
         if k not in best or best[k][0]<score:best[k]=(score,row)
     return [r for _,r in sorted(best.values(),reverse=True)[:8]]
 
+def engine_review(doc):
+    from discovery import TRACKS
+    ci=doc['ci']
+    versions={}
+    for repo,project in {**ci.get('watch',{}),**ci.get('projects',{})}.items():
+        if not project.get('tag'):continue
+        tag=project['tag']
+        matches=[key for key,(owner,v,_,_) in TRACKS.items() if owner==repo and v==tag and ci.get('tracks',{}).get(key,{}).get('state')=='matched']
+        tests=[x for x in [*doc['tested'],*ci.get('compatible',[])] if x['engine']['repo']==repo and x['engine']['version']==tag]
+        cli=[x for name,x in ci.get('engines',{}).items() if TRACKS.get(name,[None])[0]==repo and x.get('tag')==tag]
+        state='inference' if tests else 'cli' if any(x['state']=='verified' for x in cli) else 'pinned' if matches else 'needs_adapter'
+        if any(x.get('state') in BLOCK for x in cli):state='blocked'
+        versions[repo]=dict(version=tag,state=state,builds=matches,tests=len(tests))
+    return versions
+
 def generate(doc):
     ci=doc['ci'];now=doc['created']
     denied=set(doc['retired'])
@@ -126,6 +143,7 @@ def generate(doc):
     for key,track in ci.get('tracking',{}).items():
         if key.startswith('combo/') and track.get('state') in BLOCK:denied.add(key.split('/')[1])
     weights={x['file']['sha']:x for x in doc['pool'] if eligible(x,now,denied)}
+    origins={sha:family(x['parent'].split('/')[-1]) for sha,x in weights.items()}
     refs={}
     for x in ci.get('references',[]):
         if not all(isinstance(x.get(n),(int,float)) and x[n]>0 for n in ('decode','prefill')):continue
@@ -148,7 +166,7 @@ def generate(doc):
                 for x in weights.values():
                     row=gguf(x,v,ram)
                     if row:scored.append((value(row,v,ram,t,x,refs,now,False),row))
-            if scored:grid.setdefault(hw,{})[str(ram)]=[index(r) for r in rank(scored)]
+            if scored:grid.setdefault(hw,{})[str(ram)]=[index(r) for r in rank(scored,origins)]
     for t in (6,12):
         for mem in (4,6,8,12,16,24,32,48,64,96,128):
             options=cpu_options(doc,mem,t,denied)
@@ -156,5 +174,9 @@ def generate(doc):
     if not weights or not rows or not grid:raise ValueError('no verified capacity baseline')
     if any(not grid.get(h) for h in SUPPORT['profiles'] if not h.startswith('M') and int(h.split('/')[1])>=8):
         raise ValueError('empty GPU class')
+    for row in rows:
+        name,q,engine,ctx,n,sha,recipe,key=row
+        if not all(isinstance(x,str) and len(x)<=150 and not re.search(r'[<>&"\\\x00-\x1f]',x) for x in (name,q,engine,sha,recipe,key)):raise ValueError('unsafe label')
+        if key not in ('omlx','splash') and not re.fullmatch('[0-9a-f]{64}',sha):raise ValueError('missing pin')
     return dict(policy=2,revision=doc['revision'],expires=doc['expires'],grid=grid,rows=rows,
-                evaluated=len(weights),profiles=sum(map(len,grid.values())),builds=len(ci.get('tracks',{})))
+                review=engine_review(doc),evaluated=len(weights),profiles=sum(map(len,grid.values())),builds=len(ci.get('tracks',{})))

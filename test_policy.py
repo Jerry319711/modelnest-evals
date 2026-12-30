@@ -15,6 +15,12 @@ class PinTests(unittest.TestCase):
         item=dict(repo='studio/new-GGUF',version='Q4_K_M',file=dict(size=7*2**30,sha='a'*64,context=65536))
         self.assertFalse(gguf(item,8,32))
         self.assertTrue(gguf(item,12,32))
+    def test_unique_lineage(self):
+        from planner import rank
+        a=['A','Q4','llama',32,1,'abc','','vulkan']
+        b=['B','Q5','llama',32,2,'xyz','','vulkan']
+        self.assertEqual(rank([(1,a),(2,b)],{'abc':'same','xyz':'same'}),[b])
+
     def test_tracks(self):
         from discovery import TRACKS
         digest="sha256:"+TRACKS['strata'][3]
