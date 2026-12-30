@@ -2,6 +2,19 @@ import unittest
 from policy import *
 from release import check
 
+class PinTests(unittest.TestCase):
+    def test_tracks(self):
+        from discovery import TRACKS
+        digest="sha256:"+TRACKS['strata'][3]
+        good=tracks(dict(tracks={"strata":digest}),{},100)
+        self.assertEqual(good['strata']['state'],'matched')
+        self.assertEqual(tracks({},dict(tracks=good),101),good)
+        self.assertFalse(tracks({},dict(tracks=good),100+7*DAY))
+        bad=tracks(dict(tracks={"strata":"missing"}),dict(tracks=good),101)
+        self.assertEqual(bad['strata']['state'],'quarantine')
+        self.assertEqual(tracks({},dict(tracks=bad),200+8*DAY),bad)
+
+
 class Acceptance(unittest.TestCase):
     def test_versioned_withdrawal(self):
         x=dict(engine=SUITE['engine'],model=SUITE['models']['mini'])

@@ -1,0 +1,104 @@
+{
+  "radianceWin": [
+    "adamczhang/Brilliance",
+    "v2026.12.25",
+    "Brilliance-2026.12.25-aef0553-win64.zip",
+    "69ec6a2f244325f536eedc195dac8ee01c79fd5d018ae95275d802972ed340ce"
+  ],
+  "ninfer4090": [
+    "JGamboa/ninfer-4090-windows",
+    "v2026.12.22",
+    "ninfer-4090-windows-x64-2026.12.22.zip",
+    "1507b52bfd742004f69f8ce6184401cc0950317ed2d340d9c083829fa913ef52"
+  ],
+  "ninfer5090": [
+    "natpate/ninfer-windows",
+    "v0.9.1",
+    "ninfer-windows-0.9.1-win64-cuda131.zip",
+    "d05f9df73feb43b47de23cb09ee9b9e79b040afb8d73ae30a0f4c93dea379060"
+  ],
+  "omlx15": [
+    "jundot/omlx",
+    "v0.8.9",
+    "oMLX-0.8.9-macos15-sequoia.dmg",
+    "9ba54443d82b6180d3396eb689c098b026a9b15b1eb599d884a0698dd8b8f412"
+  ],
+  "omlx26": [
+    "jundot/omlx",
+    "v0.8.9",
+    "oMLX-0.8.9-macos26-27.dmg",
+    "a8d48a76ebf0253cea0bbca61ebe8d3c39af0c19877b63ffca7676080a6264f9"
+  ],
+  "seppia128": [
+    "sfumato-ai/seppia",
+    "v0.8.6",
+    "seppia-windows-x86_64-cu128.zip",
+    "fdcd7d6730f5f43f27f9d505f4429ae777f9f4d0cb90c912e70f8ac4b84eefea"
+  ],
+  "seppia134": [
+    "sfumato-ai/seppia",
+    "v0.8.6",
+    "seppia-windows-x86_64-cu134.zip",
+    "0aa1d69bdcf95e09bbbc60f36c2adfeb710492768d08ec887733700fda54801b"
+  ],
+  "splash": [
+    "incoai/splash",
+    "1.9.2",
+    "Splash-1.9.2.dmg",
+    "fb1e07b9dd8b6a947952827363cd856bb5c2875e6dd464e3ee965092cba02e08"
+  ],
+  "rocm103X": [
+    "lemonade-sdk/llamacpp-rocm",
+    "b1418",
+    "llama-b1418-windows-rocm-gfx103X-x64.zip",
+    "eb0908793a810fd5e3db404ed7cff36289bf2af2b634d8966a5f9758d6e4badf"
+  ],
+  "rocm110X": [
+    "lemonade-sdk/llamacpp-rocm",
+    "b1418",
+    "llama-b1418-windows-rocm-gfx110X-x64.zip",
+    "414bc68fa2af6902a81afbfe91f0a2ffba0ac74d32e8db13e2015fa849218d42"
+  ],
+  "rocm1150": [
+    "lemonade-sdk/llamacpp-rocm",
+    "b1418",
+    "llama-b1418-windows-rocm-gfx1150-x64.zip",
+    "2add235e64b71ffc7f9c77911a2a85e5c151bdc732f4f645e161668636b22339"
+  ],
+  "rocm1151": [
+    "lemonade-sdk/llamacpp-rocm",
+    "b1418",
+    "llama-b1418-windows-rocm-gfx1151-x64.zip",
+    "f204a28c7a472cecc4be6636975c17c909fd49dce1f40833e38667bc726fc4fa"
+  ],
+  "rocm1152": [
+    "lemonade-sdk/llamacpp-rocm",
+    "b1418",
+    "llama-b1418-windows-rocm-gfx1152-x64.zip",
+    "120e54f01cf882532151e296ddfce5e9bb860e3a4390bbf49698c251936a045d"
+  ],
+  "rocm1153": [
+    "lemonade-sdk/llamacpp-rocm",
+    "b1418",
+    "llama-b1418-windows-rocm-gfx1153-x64.zip",
+    "c36a3ebc5a8f0a20b1b9ae860143f7c89484a92748de6d9f14dde6f12b5436b8"
+  ],
+  "rocm120X": [
+    "lemonade-sdk/llamacpp-rocm",
+    "b1418",
+    "llama-b1418-windows-rocm-gfx120X-x64.zip",
+    "55d786fab9f1bf8053552e478ab87fccdc12a16daa93e6249cdcebc950589b3b"
+  ],
+  "strata": [
+    "Niko1221/Strata",
+    "v0.2.44",
+    "Strata-0.2.44-windows-x64-setup.exe",
+    "3871ef5888b19d11eca9db5c866a7003714f0f7c621429de75ef210ad7ed76de"
+  ],
+  "basalt": [
+    "jesdga95/basalt",
+    "v0.11.0",
+    "basalt-v0.11.0-windows-x64.zip",
+    "9858b53058cb57808cb44b49049cc90360767dee3efe430eceeefa06fdb1db65"
+  ]
+}

@@ -4,6 +4,19 @@ from pathlib import Path
 from model_inventory import MICRO,publish
 from discovery import SUITE,DAY,digest,BLOCK,OWNERS,LICENSE
 
+def tracks(inventory,old,now):
+    # Installer integrity is independent of latest CLI smoke tests. No inference claim.
+    from discovery import TRACKS
+    out={}
+    for key,(_,tag,_,sha) in TRACKS.items():
+        actual=inventory.get("tracks",{}).get(key)
+        prev=old.get("tracks",{}).get(key,{})
+        if actual:
+            out[key]=dict(tag=tag,sha=sha,checked=now,state="matched" if actual=="sha256:"+sha else "quarantine")
+        elif prev.get("sha")==sha and prev.get("tag")==tag and (prev.get("state")=="quarantine" or 0<=now-prev["checked"]<7*DAY):
+            out[key]=prev
+    return out
+
 def require(x):
     if not x:raise ValueError('invalid evidence')
 def valid_file(x):
@@ -241,6 +254,6 @@ def evaluate(prev,inventory,results,now,run,expected):
                    key=lambda v:tuple(map(int,v['engine']['version'][1:].split('.'))),reverse=True)
     variants=[v for v in variants if v['engine']['repo']!=KOBOLD]+kobolds[:2]
     cards,micro=publish(inventory,old,tests,tracking,SUITE['engine'],now)
-    ci=dict(special_cards=cards,micro=micro,extra=sorted(extra,key=lambda x:x['tested'],reverse=True)[:12],architecture_revision=1,compatible=variants,profile_revision=2,policy=5,pilot=pilot["version"],watch=inventory.get('watch',{}),labels=labels,references=sorted(refs.values(),key=lambda x:x['date'],reverse=True)[:100],run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
+    ci=dict(tracks=tracks(inventory,old,now),special_cards=cards,micro=micro,extra=sorted(extra,key=lambda x:x['tested'],reverse=True)[:12],architecture_revision=1,compatible=variants,profile_revision=2,policy=5,pilot=pilot["version"],watch=inventory.get('watch',{}),labels=labels,references=sorted(refs.values(),key=lambda x:x['date'],reverse=True)[:100],run=run,tests=tests,tracking=tracking,projects=inventory["projects"],engines=engine_checks,matrix=matrix)
     return dict(schema=1,revision=max(now,prev["revision"]+1),created=now,expires=now+7*DAY,tested=approved,
         pool=pool,retired=sorted(retired)[-500:],sources=inventory['sources'],ci=ci)

@@ -100,6 +100,14 @@ def attestation(k):
     return dict(key=k,engine=w['engine'],sha=w['sha'],size=w['size'],repo=w['repo'],checked=NOW,
         state='pinned' if f['size']==w['size'] and f['lfs']['sha256']==w['sha'] and info['sha']==w['rev'] else 'mismatch')
 
+TRACKS=json.loads(Path("tracks.json").read_bytes())
+
+def inspect_release(pair):
+    repo,tag=pair
+    rel=get(f"https://api.github.com/repos/{repo}/releases/tags/{tag}")
+    if rel.get('draft') or rel.get('tag_name')!=tag:return {}
+    return {x['name']:x.get('digest') for x in rel['assets']}
+
 def group(items,fn):
     out={}
     with concurrent.futures.ThreadPoolExecutor(5) as pool:
@@ -244,6 +252,8 @@ def main():
             +[dict(source='GitHub',last=NOW,available=bool(gh)),dict(source='ggml-org/llama.cpp',last=NOW,available=bool(build))])
     import signals
     inventory['references']=signals.collect()
+    releases=group(set((repo,tag) for repo,tag,_,_ in TRACKS.values()),inspect_release)
+    inventory['tracks']={k:releases[repo,tag].get(name) or 'missing' for k,(repo,tag,name,_) in TRACKS.items() if releases.get((repo,tag))}
     inventory['watch']=engine_watch(gh)
     print('new release watch',list(inventory['watch']))
     from policy import pilot_engine
