@@ -1,0 +1,501 @@
+{
+  "schema": 1,
+  "checked": 1798701778,
+  "run": "52922798699",
+  "items": [
+    {
+      "id": "coreyhaines31/marketingskills/ad-creative",
+      "kind": "write",
+      "revision": "47035bbd89c1b472dc54c011189d234d68e9c234",
+      "sha256": "2225a25c17ed564b1563e22f491d90e6d211e2bca7699bfb710918e3dbf48d14",
+      "size": 27691,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "audience",
+        "content",
+        "customer",
+        "example",
+        "format",
+        "goal",
+        "output",
+        "question",
+        "user"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "coreyhaines31/marketingskills/cold-email",
+      "kind": "write",
+      "revision": "47035bbd89c1b472dc54c011189d234d68e9c234",
+      "sha256": "00e5df3618a439166d1f7be626f3c5f204746f1c6e66d94268ddedde58686faf",
+      "size": 25599,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "audience",
+        "customer",
+        "example",
+        "format",
+        "goal",
+        "question",
+        "user"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "coreyhaines31/marketingskills/competitor-profiling",
+      "kind": "write",
+      "revision": "47035bbd89c1b472dc54c011189d234d68e9c234",
+      "sha256": "ebe96d2a92094b6da24b7b1be489302dcd547f4aabf5b820778605cbb4ef741d",
+      "size": 17396,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "audience",
+        "content",
+        "customer",
+        "example",
+        "format",
+        "goal",
+        "output",
+        "question",
+        "user"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "coreyhaines31/marketingskills/content-strategy",
+      "kind": "write",
+      "revision": "47035bbd89c1b472dc54c011189d234d68e9c234",
+      "sha256": "475d3c462eaa7475cba34da991f0ecd4596abb2502309c385cd5fd5deb3ba0c9",
+      "size": 19040,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "audience",
+        "content",
+        "customer",
+        "example",
+        "format",
+        "goal",
+        "output",
+        "question",
+        "user"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "coreyhaines31/marketingskills/copy-editing",
+      "kind": "write",
+      "revision": "47035bbd89c1b472dc54c011189d234d68e9c234",
+      "sha256": "253b06371fc4d910c9aded8cece9289543cb1819840a346fb4a7ac56f6b814ee",
+      "size": 18617,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "audience",
+        "content",
+        "customer",
+        "example",
+        "format",
+        "goal",
+        "question",
+        "user"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "coreyhaines31/marketingskills/copywriting",
+      "kind": "write",
+      "revision": "47035bbd89c1b472dc54c011189d234d68e9c234",
+      "sha256": "209ca5af0bd4ee9564167ceb2d7e30f7a04da9da5a95c6f533a664469475a3c1",
+      "size": 18615,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "audience",
+        "content",
+        "customer",
+        "example",
+        "format",
+        "goal",
+        "output",
+        "question",
+        "user"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "coreyhaines31/marketingskills/customer-research",
+      "kind": "write",
+      "revision": "47035bbd89c1b472dc54c011189d234d68e9c234",
+      "sha256": "b9f9c4bd9fe43e500258be5fac79e3b35a242914526e24dec812042267e40a06",
+      "size": 14570,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "audience",
+        "content",
+        "customer",
+        "example",
+        "format",
+        "goal",
+        "output",
+        "question",
+        "user"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "coreyhaines31/marketingskills/launch",
+      "kind": "write",
+      "revision": "47035bbd89c1b472dc54c011189d234d68e9c234",
+      "sha256": "217d9920634cefd4c1bcec9a39ad3bf9a3940563215fed714c21a67d69f312d3",
+      "size": 15537,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "audience",
+        "content",
+        "customer",
+        "example",
+        "format",
+        "goal",
+        "question",
+        "user"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "coreyhaines31/marketingskills/onboarding",
+      "kind": "write",
+      "revision": "47035bbd89c1b472dc54c011189d234d68e9c234",
+      "sha256": "6553cd48e4a7c54df9c572163ccf82307f9d8625b5baa08c77cb40dfcf79bed3",
+      "size": 12906,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "content",
+        "customer",
+        "example",
+        "format",
+        "goal",
+        "output",
+        "question",
+        "user"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "coreyhaines31/marketingskills/pricing",
+      "kind": "write",
+      "revision": "47035bbd89c1b472dc54c011189d234d68e9c234",
+      "sha256": "769d242b8337968c7dfaaae09406eb495669ad9931d37f11daeba9b763e102a0",
+      "size": 13272,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "customer",
+        "example",
+        "format",
+        "goal",
+        "question",
+        "user"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "coreyhaines31/marketingskills/product-marketing",
+      "kind": "write",
+      "revision": "47035bbd89c1b472dc54c011189d234d68e9c234",
+      "sha256": "8724160ff01c7d3738d5cd4b39ee23bddb23e040cc372d7fffb38c65cb483af0",
+      "size": 15928,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "audience",
+        "customer",
+        "example",
+        "format",
+        "goal",
+        "question",
+        "user"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "coreyhaines31/marketingskills/sales-enablement",
+      "kind": "write",
+      "revision": "47035bbd89c1b472dc54c011189d234d68e9c234",
+      "sha256": "7838eddbccf1daa1514a0507c0523399b6d1f95f8634c708fc53d84a4e9e9b2f",
+      "size": 21320,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "content",
+        "customer",
+        "example",
+        "format",
+        "goal",
+        "output",
+        "question",
+        "user"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "coreyhaines31/marketingskills/social",
+      "kind": "write",
+      "revision": "47035bbd89c1b472dc54c011189d234d68e9c234",
+      "sha256": "3186ee1abb1f62016555ee04166d04065730826752418621868a7b2a44d88460",
+      "size": 21125,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "audience",
+        "content",
+        "customer",
+        "example",
+        "format",
+        "goal",
+        "question",
+        "user"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "github/awesome-copilot/convert-excel-to-md",
+      "kind": "office",
+      "revision": "a76e5d427864407dd014a49602153da65083da3e",
+      "sha256": "f392579af2e4f3f7ebcb20453299e62d85d1461ef3456973d57243ff036809f0",
+      "size": 6768,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "data",
+        "document",
+        "excel",
+        "markdown",
+        "pdf",
+        "summary",
+        "table"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "github/awesome-copilot/convert-pdf-to-md",
+      "kind": "office",
+      "revision": "a76e5d427864407dd014a49602153da65083da3e",
+      "sha256": "adadaec52cb7bda8b03254df12eae421d58fd85b6e5c96e57f494ee42216b6a1",
+      "size": 6890,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "data",
+        "document",
+        "excel",
+        "markdown",
+        "pdf",
+        "summary",
+        "table"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "github/awesome-copilot/convert-word-to-md",
+      "kind": "office",
+      "revision": "a76e5d427864407dd014a49602153da65083da3e",
+      "sha256": "dde993754e47ebccf30b540b98f9555936d44a5e40c9c70d83d296e03e60785e",
+      "size": 6386,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "data",
+        "document",
+        "excel",
+        "markdown",
+        "pdf",
+        "summary"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "github/awesome-copilot/email-drafter",
+      "kind": "write",
+      "revision": "a76e5d427864407dd014a49602153da65083da3e",
+      "sha256": "c3324d26f899149e5b664a02cad9fa4b1a615d9b2ce5bb7f6dfd908c17c622e8",
+      "size": 4603,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "customer",
+        "example",
+        "format",
+        "output",
+        "question",
+        "user"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "github/awesome-copilot/generate-image",
+      "kind": "image",
+      "revision": "a76e5d427864407dd014a49602153da65083da3e",
+      "sha256": "95e604ccc07f7c81370361ef5afe63de3d99c8165eb5f700fc464d175d79a206",
+      "size": 3849,
+      "license": "MIT",
+      "score": 80,
+      "features": [
+        "image",
+        "prompt"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "github/awesome-copilot/gtm-board-and-investor-communication",
+      "kind": "write",
+      "revision": "a76e5d427864407dd014a49602153da65083da3e",
+      "sha256": "6db3e16149c2c08fc30e452309714e693d0a6210d1183952a6a9b7c8deb27c71",
+      "size": 18769,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "customer",
+        "example",
+        "format",
+        "goal",
+        "question",
+        "user"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "github/awesome-copilot/markdown-to-html",
+      "kind": "code",
+      "revision": "a76e5d427864407dd014a49602153da65083da3e",
+      "sha256": "a51376b7c8e88e009c60f20af5b9c1157d4e5c3b40dd62f43abc0e873381e0e4",
+      "size": 24632,
+      "license": "MIT",
+      "score": 90,
+      "features": [
+        "css",
+        "html"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "github/awesome-copilot/meeting-minutes",
+      "kind": "office",
+      "revision": "a76e5d427864407dd014a49602153da65083da3e",
+      "sha256": "69420bbe78b2f6c81f9689672360dd97e71e9fc83045a70e3d6924f24973a789",
+      "size": 7894,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "data",
+        "document",
+        "summary",
+        "table"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "github/awesome-copilot/premium-frontend-ui",
+      "kind": "code",
+      "revision": "a76e5d427864407dd014a49602153da65083da3e",
+      "sha256": "b7edf35b33931d15ea0c1d271f3c05d469e2b6923ed4df1c955d4da86287d9fb",
+      "size": 7188,
+      "license": "MIT",
+      "score": 90,
+      "features": [
+        "css",
+        "design",
+        "html",
+        "layout",
+        "responsive",
+        "typography"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "heygen-com/hyperframes/hyperframes",
+      "kind": "video",
+      "revision": "87c38af42a5fd093db01f893347548504372e987",
+      "sha256": "aefc547fc49c1965b85109880b7d0f4a9447ee8cf160f3b5e007add32db3c1dc",
+      "size": 8585,
+      "license": "Apache-2.0",
+      "score": 100,
+      "features": [
+        "frame",
+        "motion",
+        "scene",
+        "slide",
+        "timeline",
+        "video"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    },
+    {
+      "id": "heygen-com/hyperframes/slideshow",
+      "kind": "video",
+      "revision": "87c38af42a5fd093db01f893347548504372e987",
+      "sha256": "5a7cf5e68e3c14183a84830265569735d71c22d38d73f0abc2cd4fb4b83389e7",
+      "size": 5263,
+      "license": "Apache-2.0",
+      "score": 88,
+      "features": [
+        "frame",
+        "motion",
+        "scene",
+        "slide",
+        "timeline",
+        "video"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701778
+    }
+  ],
+  "rejected": [
+    "coreyhaines31/marketingskills/seo-audit"
+  ]
+}
