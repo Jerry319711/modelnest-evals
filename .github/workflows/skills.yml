@@ -2,7 +2,7 @@ name: Creative skill compatibility
 on:
   workflow_dispatch:
   schedule:
-    - cron: '37 2,8,14,20 * * *'
+    - cron: '19 3,9,15,21 * * *'
 permissions:
   contents: read
 concurrency:
@@ -48,6 +48,8 @@ jobs:
           set -eu
           jq -s -e 'if length == 5 and (map(.run)|unique|length)==1 then .[0]+{items:(map(.items)|add|sort_by(.id)),rejected:(map(.rejected)|add),checked:(map(.checked)|max)} else error("missing parts") end' incoming/skill-part-*.json > incoming/skills-v2.json
           jq -e '.schema == 2 and (.items|length > 4) and (.items|map(.kind)|unique|length)==5 and (.items|map(.id)|unique|length)==(.items|length) and all(.items[]; .probe == "Qwen3 8B" and .checks == 5)' incoming/skills-v2.json
+          jq -e --arg run "$GITHUB_RUN_ID" --arg event "$GITHUB_EVENT_NAME" '.run == $run and .event == $event' incoming/skills-v2.json
+          jq -r --slurpfile prev skills-v2.json '(.items|map(.id)) - ($prev[0].items|map(.id)) | "New skill IDs: " + join(", ")' incoming/skills-v2.json
           cp incoming/skills-v2.json skills-v2.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
