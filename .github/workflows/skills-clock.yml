@@ -1,0 +1,63 @@
+name: Skill refresh timer
+on:
+  workflow_dispatch:
+    inputs:
+      recover:
+        type: boolean
+        description: Check the most recent unconsumed six-hour catalog wakeup
+        default: false
+permissions: {}
+concurrency:
+  group: skills-clock
+  cancel-in-progress: false
+jobs:
+  tick:
+    if: github.ref == 'refs/heads/main' && github.repository == 'Jerry319711/modelnest-evals' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.recover && 'catalog-clock-check' || 'catalog-clock' }}
+    permissions:
+      actions: write
+      contents: read
+    timeout-minutes: 3
+    steps:
+      - name: Rearm and refresh on a verified wakeup
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVER: ${{ inputs.recover }}
+        run: |
+          python3 - <<'PY'
+          from datetime import datetime
+          import subprocess,json,time,os,base64
+          repo=os.environ['GITHUB_REPOSITORY']
+          def api(path,payload=None):
+              args=['gh','api','repos/'+repo+'/'+path]
+              if payload is not None:args+=['--input','-']
+              body=subprocess.check_output(args,input=json.dumps(payload).encode() if payload else None,timeout=30)
+              return json.loads(body) if body else {}
+          def start(name,inputs):
+              api('actions/workflows/'+name+'.yml/dispatches',dict(ref='main',inputs=inputs))
+          def stamp(m,k='created_at'):return datetime.fromisoformat(m[k].replace('Z','+00:00')).timestamp()
+          run=os.environ['GITHUB_RUN_ID']
+          info=api('actions/runs/'+run)
+          delay=time.time()-stamp(info)
+          recover=os.environ['RECOVER']=='true'
+          if delay<(50 if recover else 21540):raise SystemExit('Timer rule missing')
+          # Rearm first. The next wait does not occupy a runner.
+          start('skills-clock',{'recover':False})
+          print('Rearmed six-hour skill timer',run,'elapsed seconds',int(delay))
+          clock=run
+          if recover:
+              rows=api('actions/workflows/clock.yml/runs?branch=main&status=success&per_page=6')['workflow_runs']
+              valid=[r for r in rows if r['event']=='workflow_dispatch' and r['run_attempt']==1 and r['path']=='.github/workflows/clock.yml' and stamp(r,'updated_at')-stamp(r)>=21540]
+              if not valid:raise SystemExit('No verified six-hour timer to recover')
+              latest=valid[0]
+              clock=str(latest['id'])
+              print('Recovered clock',clock,'elapsed seconds',int(stamp(latest,'updated_at')-stamp(latest)))
+              if time.time()-stamp(latest,'updated_at')>3600:raise SystemExit('Not a current wakeup')
+          prev=json.loads(base64.b64decode(api('contents/skills-v2.json')['content']))
+          if prev.get('clock')==clock or time.time()-prev['checked']<1800:
+              print('Already fresh; skipped duplicate run')
+          else:
+              start('skills',{'timer_id':run,'clock_id':clock})
+              print('Enqueued skills evaluation',clock)
+          PY
