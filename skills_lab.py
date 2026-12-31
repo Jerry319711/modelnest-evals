@@ -71,7 +71,8 @@ def scan(repo):
         m=re.fullmatch('skills/([a-z0-9-]{2,70})/SKILL.md',row['path'])
         if not m or row['type']!='blob':continue
         for kind,(pat,_) in RULES.items():
-            if not re.fullmatch(pat,m[1]):continue
+            if not re.search(r'(?:^|-)(?:'+pat+r')(?:-|$)',m[1]):continue
+            if re.search(r'azure|cloud-|scrap|server-|agent-|mcp-|remotion-to-|registry|cli-|^cli$|hyperframes-cli|github|terraform',m[1]):continue
             try:found.append(inspect(repo,m[1],kind,tree['sha'],row))
             except ValueError:rejected.append(m[1])
             except OSError:missed.append(m[1])
