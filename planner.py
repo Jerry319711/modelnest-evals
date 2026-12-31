@@ -58,6 +58,22 @@ def gguf(x,v,ram):
     ctx=next((2**p for p in range(17,10,-1) if 2**p<=limit and n+G+reserve*(2**p)<=budget),0)
     if ctx:return [x['repo'].split('/')[-1],x['version'],'llama.cpp · VULKAN '+SUPPORT['vulkan'],ctx//1024,n,w['sha'],'','vulkan']
 
+def repository_preference(x):
+    # Only break ties between packages of the same source model, quant and context.
+    hearts=min(2,math.log10(1+(x.get('likes') or 0))/2)
+    volume=min(4,.7*math.log10(1+(x.get('downloads') or 0)))
+    return (round(hearts+volume,3),x.get('site')=='ms',x['id'])
+
+def packages(weights,v,ram):
+    selected={}
+    for x in weights:
+        row=gguf(x,v,ram)
+        if not row:continue
+        k=(x['parent'].casefold(),row[1],row[3])
+        if k not in selected or repository_preference(x)>repository_preference(selected[k][0]):
+            selected[k]=(x,row)
+    return selected.values()
+
 def value(row,v,ram,threads,info,refs,now,apple):
     name,q,e,k,size,sha,recipe,key=row
     scale=gigabytes(row)
@@ -142,7 +158,8 @@ def generate(doc):
         if m.get('state') in BLOCK and m.get('sha'):denied.add(m['sha'])
     for key,track in ci.get('tracking',{}).items():
         if key.startswith('combo/') and track.get('state') in BLOCK:denied.add(key.split('/')[1])
-    weights={x['file']['sha']:x for x in doc['pool'] if eligible(x,now,denied)}
+    eligible_files=[x for x in doc['pool'] if eligible(x,now,denied)]
+    weights={x['file']['sha']:x for x in sorted(eligible_files,key=repository_preference)}
     origins={sha:family(x['parent'].split('/')[-1]) for sha,x in weights.items()}
     refs={}
     for x in ci.get('references',[]):
@@ -163,9 +180,8 @@ def generate(doc):
             for row,(low,high) in valid:
                 if low<=ram<=high:scored.append((value(row,v,ram,t,None,refs,now,apple),row))
             if not apple:
-                for x in weights.values():
-                    row=gguf(x,v,ram)
-                    if row:scored.append((value(row,v,ram,t,x,refs,now,False),row))
+                for x,row in packages(weights.values(),v,ram):
+                    scored.append((value(row,v,ram,t,x,refs,now,False),row))
             if scored:grid.setdefault(hw,{})[str(ram)]=[index(r) for r in rank(scored,origins)]
     for t in (6,12):
         for mem in (4,6,8,12,16,24,32,48,64,96,128):

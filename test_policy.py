@@ -25,6 +25,15 @@ class PinTests(unittest.TestCase):
         item=dict(repo='studio/new-GGUF',version='Q4_K_M',file=dict(size=7*2**30,sha='a'*64,context=65536))
         self.assertFalse(gguf(item,8,32))
         self.assertTrue(gguf(item,12,32))
+    def test_repository_alias(self):
+        from planner import packages
+        x=dict(parent='org/Chat',repo='one/Chat-GGUF',version='Q4_K_M',id='one',file=dict(size=3*2**30,sha='9'*64,context=8192),likes=200)
+        y=dict(x,repo='two/Chat-GSQ-GGUF',id='two',file=dict(x['file'],sha='a'*64),likes=11)
+        z=dict(y,id='other',version='Q5_K_M')
+        for variants in ([x,y,z],[y,z,x]):
+            self.assertEqual({a['id'] for a,_ in packages(variants,8,32)},{'one','other'})
+        self.assertEqual(len(list(packages([dict(x,status='active'),dict(y,parent='own/Chat')],8,32))),2)
+
     def test_unique_lineage(self):
         from planner import rank
         a=['A','Q4','llama',32,1,'abc','','vulkan']
