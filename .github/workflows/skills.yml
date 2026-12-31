@@ -1,0 +1,47 @@
+name: Creative skill compatibility
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 2,8,14,20 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: creative-skills
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - run: python -X utf8 skills_lab.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: skill-index
+          path: skills-v1.json
+          if-no-files-found: error
+          retention-days: 3
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: skill-index
+          path: incoming
+      - run: |
+          set -eu
+          jq -e '.schema == 1 and (.items|length > 4) and all(.items[]; .probe == "MiniCPM5-1B")' incoming/skills-v1.json
+          cp incoming/skills-v1.json skills-v1.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- skills-v1.json
+          git commit -m "Refresh verified creative skills"
+          git pull --rebase origin main
+          git push origin HEAD:main
