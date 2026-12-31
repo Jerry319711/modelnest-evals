@@ -8,6 +8,7 @@ RULES={
  'office':(r'meeting-analyzer|meetings|weekly-review|md-document|internal-comms|capacity-planner|meeting-minutes|research-summarizer|team-communications|weekly-report|convert-(?:excel|pdf|word|docx|xlsx)-to-md|meeting-minutes|excel-analysis',r'markdown|data|table|excel|pdf|action|document|summary'),
  'code':(r'web-design-reviewer|frontend-ui-engineering|ui-design-system|landing-page-generator|anti-ui-slop|design-system|macos-golden-gate-design|penpot-uiux-design|premium-frontend-ui|markdown-to-html|frontend-design|responsive-web-design|web-design|html-css',r'css|layout|html|responsive|typography|design'),
  'write':(r'writing|teach|prototype|tdd|debugging|systematic-debugging|brainstorming|writing-plans|code-review|to-spec|to-tickets|obsidian-markdown|perfect-docs|diagnosing-bugs|test-driven-development|source-driven-development|debugging-and-error-recovery|accessibility-engineering|code-simplification|documentation|documentation-writer|research|process-mapper|senior-pm|team-communications|gtm-.*|product-.*|create-readme|create-implementation-plan|architecture-blueprint-generator|refactor-plan|implementation-plan|breakdown-plan|create-specification|make-blog-post|performance-review-writer|bug-reproduction-brief|public-relations|ab-testing|ab-test-setup|campaign-analytics|churn-prevention|brand-guidelines|lead-magnets|events|community-marketing|co-marketing|conversion-tracking|emails|offers|competitors|referrals|free-tools|marketing-(?:ideas|psychology|plan|loops)|competitor-alternatives|content-(?:humanizer|production|creator)|email-sequence|linkedin-(?:profile|strategy|content)|marketing-strategy-pmm|source-audit|local-seo-manager|onboarding-cro|referral-program|webinar-marketing|roadmap-communicator|support-ops|baoyu-(?:format-markdown|translate|wechat-summary|podcast-summary)|cold-email|email-drafter|copywriting|copy-editing|product-marketing|content-strategy|customer-research|ad-creative|competitor-profiling|seo-audit|sales-enablement|onboarding|pricing|launch|social|.*-communication',r'output|content|review|plan|format|user|test|code|customer|audience|example|format|action|goal|question|user')}
+PROJECT=re.compile(r'^(?:pytest-coverage|breakdown-test|breakdown-feature-implementation|playwright-generate-test|verification-before-completion|incremental-implementation|spec-driven-development|planning-and-task-breakdown|performance-optimization|deprecation-and-migration|executing-plans|browser-testing-with-devtools|constraint-driven-development|doubt-driven-development|java-junit|create-unit-tests|unit-testing|python-testing|testing-patterns|python-testing-patterns|writing-tests|test-planning|test-automation|integration-testing|unit-tests?)$')
 probes={}
 shard=int(os.getenv('SHARD','0'))
 parts=int(os.getenv('PARTS','1'))
@@ -38,6 +39,9 @@ def grade(items):
              'write':('an invitation to a Saturday book swap at a library',r'saturday',r'book|library')}
             def evaluate(i):
                 task,x,y=tasks[i['kind']]
+                if i.get('track')=='project':
+                    task='one concise regression test plan with normal and edge cases. 12 items require 2 boxes and 13 items require 3 boxes. Keep all four numbers as digits, project LUNA17'
+                    x=r'\b12\b.{0,35}\b2\b';y=r'\b13\b.{0,35}\b3\b'
                 context=probes[i['id']][:520]
                 prompt='Adapt the skill to a small sample task. No tools, no external actions. Use only the style advice in this excerpt:\n'+context+'\nEnd of reference. Return only '+task+'. Include the exact project code LUNA17. English only. Under 25 words. /no_think'
                 for attempt in range(2):
@@ -89,10 +93,11 @@ def scan(repo):
         if not owned(repo+'/'+m[1]):continue
         seen.add(m[1])
         for kind,(pat,_) in RULES.items():
-            if not re.search(r'(?:^|-)(?:'+pat+r')(?:-|$)',m[1]):continue
+            if not (kind=='write' and PROJECT.fullmatch(m[1])) and not re.search(r'(?:^|-)(?:'+pat+r')(?:-|$)',m[1]):continue
             if re.search(r'azure|cloud-|scrap|server-|agent-|mcp-|remotion-to-|registry|cli-|^cli$|hyperframes-cli|github|terraform',m[1]):continue
             try:
                 item=inspect(repo,m[1],kind,tree['sha'],row)
+                if PROJECT.fullmatch(m[1]):item['track']='project'
                 item['stars']=int(info['stargazers_count'])
                 found.append(item)
             except ValueError:rejected.append(m[1])
@@ -111,7 +116,7 @@ def main():
         tests=[]
         for i in items:
             prior=old.get(i['id'],{})
-            if prior.get('sha256')==i['sha256'] and prior.get('probe')=='Qwen3 8B' and time.time()-prior.get('graded',0)<7*86400:
+            if prior.get('track')==i.get('track') and prior.get('sha256')==i['sha256'] and prior.get('probe')=='Qwen3 8B' and time.time()-prior.get('graded',0)<7*86400:
                 for field in ('probe','graded','checks'):i[field]=prior[field]
             else:tests.append(i)
         if tests:grade(tests)
@@ -126,7 +131,7 @@ def main():
     live=set(i['id'] for i in items)
     for key,i in old.items():
         if owned(key) and key not in live and now-i.setdefault('missing',now)<604800:items.append(i)
-    data=dict(schema=2,checked=now,run=os.environ.get('GITHUB_RUN_ID','local'),items=items,rejected=failed+[s for _,bad in result for s in bad])
+    data=dict(schema=2,event=os.getenv('GITHUB_EVENT_NAME','local'),checked=now,run=os.environ.get('GITHUB_RUN_ID','local'),items=items,rejected=failed+[s for _,bad in result for s in bad])
     path.write_text(json.dumps(data,ensure_ascii=True,indent=2)+'\n','utf8')
     print(json.dumps({k:[i['id'].split('/')[-1] for i in items if i['kind']==k] for k in RULES}),data['rejected'])
 if __name__=='__main__':main()
