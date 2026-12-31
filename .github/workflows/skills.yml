@@ -1,10 +1,13 @@
 name: Creative skill compatibility
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: ['Catalog refresh watchdog']
-    types: [completed]
-    branches: [main]
+    inputs:
+      timer_id:
+        type: string
+        required: false
+      clock_id:
+        type: string
+        required: false
   schedule:
     - cron: '19 3,9,15,21 * * *'
 permissions:
@@ -32,18 +35,13 @@ jobs:
           data=json.loads(pathlib.Path(os.environ['GITHUB_EVENT_PATH']).read_text())
           prev=json.loads(pathlib.Path('skills-v2.json').read_text())
           due=True
-          if event=='workflow_run':
-              r=data['workflow_run']
-              timestamp=lambda k: datetime.datetime.fromisoformat(r[k].replace('Z','+00:00')).timestamp()
-              elapsed=int(timestamp('updated_at')-timestamp('created_at'))
-              due=(r['path']=='.github/workflows/clock.yml' and r['head_branch']=='main'
-                   and r['head_repository']['full_name']==os.environ['GITHUB_REPOSITORY']
-                   and r['conclusion']=='success' and r['event']=='workflow_dispatch'
-                   and r['run_attempt']==1 and elapsed>=21540)
-              print('Watchdog run',r['id'],'elapsed seconds',elapsed)
+          if event=='workflow_dispatch' and data.get('inputs',{}).get('timer_id'):
+              assert os.environ['GITHUB_ACTOR']=='github-actions[bot]'
+              assert all(data['inputs'][k].isdigit() for k in ['timer_id','clock_id'])
+              print('Skill timer',data['inputs']['timer_id'],'six-hour wakeup',data['inputs']['clock_id'])
+              due=prev.get('clock')!=data['inputs']['clock_id'] and time.time()-prev['checked']>=1800
           elif event=='schedule':
-              # Backup trigger. Never skip a manual recovery or a genuine watchdog event.
-              due=prev.get('event')!='workflow_run' or time.time()-prev['checked']>=5*3600
+              due=not prev.get('clock') or time.time()-prev['checked']>=5*3600
           print('Wakeup',event,'due',due)
           with open(os.environ['GITHUB_OUTPUT'],'a') as out: print('due='+str(due).lower(),file=out)
           PY
