@@ -132,6 +132,9 @@ def main():
     for key,i in old.items():
         if owned(key) and key not in live and now-i.setdefault('missing',now)<604800:items.append(i)
     data=dict(schema=2,event=os.getenv('GITHUB_EVENT_NAME','local'),checked=now,run=os.environ.get('GITHUB_RUN_ID','local'),items=items,rejected=failed+[s for _,bad in result for s in bad])
+    if data['event']=='workflow_run':
+        wake=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text('utf8'))['workflow_run']
+        data['clock']=str(wake['id'])
     path.write_text(json.dumps(data,ensure_ascii=True,indent=2)+'\n','utf8')
     print(json.dumps({k:[i['id'].split('/')[-1] for i in items if i['kind']==k] for k in RULES}),data['rejected'])
 if __name__=='__main__':main()
