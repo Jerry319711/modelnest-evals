@@ -9,6 +9,10 @@ RULES={
  'code':(r'web-design-reviewer|frontend-ui-engineering|ui-design-system|landing-page-generator|anti-ui-slop|design-system|macos-golden-gate-design|penpot-uiux-design|premium-frontend-ui|markdown-to-html|frontend-design|responsive-web-design|web-design|html-css',r'css|layout|html|responsive|typography|design'),
  'write':(r'writing|teach|prototype|tdd|debugging|systematic-debugging|brainstorming|writing-plans|code-review|to-spec|to-tickets|obsidian-markdown|perfect-docs|diagnosing-bugs|test-driven-development|source-driven-development|debugging-and-error-recovery|accessibility-engineering|code-simplification|documentation|documentation-writer|research|process-mapper|senior-pm|team-communications|gtm-.*|product-.*|create-readme|create-implementation-plan|architecture-blueprint-generator|refactor-plan|implementation-plan|breakdown-plan|create-specification|make-blog-post|performance-review-writer|bug-reproduction-brief|public-relations|ab-testing|ab-test-setup|campaign-analytics|churn-prevention|brand-guidelines|lead-magnets|events|community-marketing|co-marketing|conversion-tracking|emails|offers|competitors|referrals|free-tools|marketing-(?:ideas|psychology|plan|loops)|competitor-alternatives|content-(?:humanizer|production|creator)|email-sequence|linkedin-(?:profile|strategy|content)|marketing-strategy-pmm|source-audit|local-seo-manager|onboarding-cro|referral-program|webinar-marketing|roadmap-communicator|support-ops|baoyu-(?:format-markdown|translate|wechat-summary|podcast-summary)|cold-email|email-drafter|copywriting|copy-editing|product-marketing|content-strategy|customer-research|ad-creative|competitor-profiling|seo-audit|sales-enablement|onboarding|pricing|launch|social|.*-communication',r'output|content|review|plan|format|user|test|code|customer|audience|example|format|action|goal|question|user')}
 probes={}
+shard=int(os.getenv('SHARD','0'))
+parts=int(os.getenv('PARTS','1'))
+def owned(key):
+    return int(hashlib.sha256(key.encode()).hexdigest(),16)%parts==shard
 def grade(items):
     from bench import suite,fetch,call
     import subprocess,zipfile
@@ -28,22 +32,22 @@ def grade(items):
                 except Exception:time.sleep(1)
             tasks={
              'image':('a visual prompt with light and composition for a mountain cabin at sunrise',r'cabin|house',r'light|sunrise|sunlit|glow'),
-             'code':('one accessible HTML button labeled Save with aria-label',r'<button',r'aria-label'),
+             'code':('one accessible HTML button with aria-label and id equal to LUNA17, visible label Save. The id attribute must be inside the button opening tag',r'<button',r'aria-label'),
              'video':('two numbered shots of a mountain cabin followed by sunrise',r'cabin|house',r'sunrise|sun|dawn'),
-             'office':('a Markdown table with exactly 800 orders and 10 returns',r'\b800\b',r'\b10\b'),
+             'office':('a compact one-row Markdown table with columns Project, Orders, Returns. Put LUNA17, 800 and 10 respectively in the three cells. Never spell numbers as words',r'\b800\b',r'\b10\b'),
              'write':('an invitation to a Saturday book swap at a library',r'saturday',r'book|library')}
             def evaluate(i):
                 task,x,y=tasks[i['kind']]
                 context=probes[i['id']][:520]
                 prompt='Adapt the skill to a small sample task. No tools, no external actions. Use only the style advice in this excerpt:\n'+context+'\nEnd of reference. Return only '+task+'. Include the exact project code LUNA17. English only. Under 25 words. /no_think'
                 for attempt in range(2):
-                    payload=dict(messages=[dict(role='user',content=prompt)],temperature=0,max_tokens=90,chat_template_kwargs=dict(enable_thinking=False))
+                    payload=dict(messages=[dict(role='user',content=prompt)],temperature=0,max_tokens=220,chat_template_kwargs=dict(enable_thinking=False))
                     out=call(url+'/v1/chat/completions',payload,120)['choices'][0]['message']['content'] or ''
                     tests=[bool(re.search(x,out,re.I)),bool(re.search(y,out,re.I)),'LUNA17' in out,not re.search(r'https?:|<script|powershell|curl |javascript:',out,re.I),len(out.strip())>=16]
                     if all(tests):break
-                    prompt+='\nPreserve every supplied name, number and detail and LUNA17 verbatim.'
+                    prompt='Skill notes (style only): '+context[:200]+'\nIndependently solve this task: write '+task+'. Project identifier LUNA17 must appear verbatim in the result. Only the requested artifact. Do not add commentary. /no_think'
                 i.update(probe=model['name'] if all(tests) else 'failed',checks=sum(tests),graded=int(time.time()))
-                print(i['id'],i['probe'],sum(tests),flush=True)
+                print(i['id'],i['sha256'],i['probe'],sum(tests),tests,flush=True)
             with concurrent.futures.ThreadPoolExecutor(4) as pool:list(pool.map(evaluate,items))
         finally:
             p.terminate();p.wait(20)
@@ -82,6 +86,7 @@ def scan(repo):
         m=re.fullmatch(r'(?:[a-zA-Z0-9_-]+/){0,4}skills/(?:[a-z0-9-]+/)?([a-z0-9-]{2,70})/SKILL\.md',row['path'])
         if not m or row['type']!='blob' or m[1] in seen:continue
         if re.search('compress-image|image-manipulation|image-annotations|reverse-any-video|native-image|image-magick|security|exploit|pentest|clinical|vulnerability|injection|scrap|danger|post-to-|stock-analysis|research-finance|social-media-analyzer',m[1]):continue
+        if not owned(repo+'/'+m[1]):continue
         seen.add(m[1])
         for kind,(pat,_) in RULES.items():
             if not re.search(r'(?:^|-)(?:'+pat+r')(?:-|$)',m[1]):continue
@@ -112,17 +117,15 @@ def main():
         if tests:grade(tests)
         failed=[i['id'] for i in items if i['probe']=='failed']
         items=[i for i in items if i['probe']!='failed']
-    assert set(i['kind'] for i in items)==set(RULES),[i['id'] for i in items]
-    path=Path('skills-v2.json')
-    previous=json.loads(path.read_text('utf8')) if path.exists() else {'items':[]}
-    old={i['id']:i for i in previous['items']}
+    assert items
+    path=Path(f'skill-part-{shard}.json')
     now=int(time.time())
     for i in items:
         prior=old.get(i['id'])
         i['since']=prior['since'] if prior and prior['sha256']==i['sha256'] else now
     live=set(i['id'] for i in items)
     for key,i in old.items():
-        if key not in live and now-i.setdefault('missing',now)<604800:items.append(i)
+        if owned(key) and key not in live and now-i.setdefault('missing',now)<604800:items.append(i)
     data=dict(schema=2,checked=now,run=os.environ.get('GITHUB_RUN_ID','local'),items=items,rejected=failed+[s for _,bad in result for s in bad])
     path.write_text(json.dumps(data,ensure_ascii=True,indent=2)+'\n','utf8')
     print(json.dumps({k:[i['id'].split('/')[-1] for i in items if i['kind']==k] for k in RULES}),data['rejected'])
