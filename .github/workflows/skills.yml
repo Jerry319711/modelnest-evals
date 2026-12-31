@@ -11,6 +11,10 @@ concurrency:
 jobs:
   verify:
     if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4]
     runs-on: windows-2022
     timeout-minutes: 42
     steps:
@@ -19,11 +23,13 @@ jobs:
           persist-credentials: false
       - run: python -X utf8 skills_lab.py
         env:
+          PARTS: 5
+          SHARD: ${{ matrix.part }}
           INDEX_READ: ${{ github.token }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: skill-index
-          path: skills-v2.json
+          name: skill-index-${{ matrix.part }}
+          path: skill-part-*.json
           if-no-files-found: error
           retention-days: 3
   publish:
@@ -35,11 +41,13 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: skill-index
+          pattern: skill-index-*
+          merge-multiple: true
           path: incoming
       - run: |
           set -eu
-          jq -e '.schema == 2 and (.items|length > 4) and all(.items[]; .probe == "Qwen3 8B")' incoming/skills-v2.json
+          jq -s -e 'if length == 5 and (map(.run)|unique|length)==1 then .[0]+{items:(map(.items)|add|sort_by(.id)),rejected:(map(.rejected)|add),checked:(map(.checked)|max)} else error("missing parts") end' incoming/skill-part-*.json > incoming/skills-v2.json
+          jq -e '.schema == 2 and (.items|length > 4) and (.items|map(.kind)|unique|length)==5 and (.items|map(.id)|unique|length)==(.items|length) and all(.items[]; .probe == "Qwen3 8B" and .checks == 5)' incoming/skills-v2.json
           cp incoming/skills-v2.json skills-v2.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
