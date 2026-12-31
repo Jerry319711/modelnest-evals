@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "checked": 1798701778,
-  "run": "52922798699",
+  "checked": 1798701897,
+  "run": "52923087890",
   "items": [
     {
       "id": "coreyhaines31/marketingskills/ad-creative",
@@ -385,6 +385,27 @@
       "since": 1798701778
     },
     {
+      "id": "github/awesome-copilot/gtm-0-to-1-launch",
+      "kind": "write",
+      "revision": "a76e5d427864407dd014a49602153da65083da3e",
+      "sha256": "3a919ad65a5537d81dcc245dec8062eb747d08e0f22991f25f87e6bee9f3230e",
+      "size": 12885,
+      "license": "MIT",
+      "score": 90,
+      "features": [
+        "action",
+        "content",
+        "customer",
+        "format",
+        "goal",
+        "output",
+        "question",
+        "user"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701897
+    },
+    {
       "id": "github/awesome-copilot/gtm-board-and-investor-communication",
       "kind": "write",
       "revision": "a76e5d427864407dd014a49602153da65083da3e",
@@ -403,6 +424,43 @@
       ],
       "probe": "MiniCPM5-1B",
       "since": 1798701778
+    },
+    {
+      "id": "github/awesome-copilot/gtm-enterprise-onboarding",
+      "kind": "write",
+      "revision": "a76e5d427864407dd014a49602153da65083da3e",
+      "sha256": "d70746655ff049c6600cd7e7e3ba8aeb5bc318f4a8996979b8db2be096f003de",
+      "size": 14423,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "customer",
+        "goal",
+        "user"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701897
+    },
+    {
+      "id": "github/awesome-copilot/gtm-technical-product-pricing",
+      "kind": "write",
+      "revision": "a76e5d427864407dd014a49602153da65083da3e",
+      "sha256": "afb71bdbcbc0bfe8ec1ba210b0184e9b03466f3db9c3e9805fb898d76bb90460",
+      "size": 13108,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "content",
+        "customer",
+        "example",
+        "output",
+        "question",
+        "user"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701897
     },
     {
       "id": "github/awesome-copilot/markdown-to-html",
@@ -455,6 +513,24 @@
       ],
       "probe": "MiniCPM5-1B",
       "since": 1798701778
+    },
+    {
+      "id": "github/awesome-copilot/web-design-reviewer",
+      "kind": "code",
+      "revision": "a76e5d427864407dd014a49602153da65083da3e",
+      "sha256": "a08a147cfe555dabe30f2c8f2e267f287e992f74f2b802e68989884338e23b17",
+      "size": 10657,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "css",
+        "design",
+        "html",
+        "layout",
+        "responsive"
+      ],
+      "probe": "MiniCPM5-1B",
+      "since": 1798701897
     },
     {
       "id": "heygen-com/hyperframes/hyperframes",
