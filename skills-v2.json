@@ -1,7 +1,8 @@
 {
   "schema": 2,
-  "checked": 1798705068,
-  "run": "52928771741",
+  "event": "workflow_dispatch",
+  "checked": 1798712456,
+  "run": "52946612097",
   "items": [
     {
       "id": "JimLiu/baoyu-skills/baoyu-article-illustrator",
@@ -19,10 +20,10 @@
         "style",
         "visual"
       ],
-      "stars": 28869,
+      "stars": 28871,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704588,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -41,10 +42,10 @@
         "style",
         "visual"
       ],
-      "stars": 28869,
+      "stars": 28871,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704617,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -63,10 +64,10 @@
         "style",
         "visual"
       ],
-      "stars": 28869,
+      "stars": 28871,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704610,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -88,10 +89,10 @@
         "review",
         "user"
       ],
-      "stars": 28869,
+      "stars": 28871,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704594,
+      "checks": 5,
       "since": 1798704754
     },
     {
@@ -110,10 +111,10 @@
         "style",
         "visual"
       ],
-      "stars": 28869,
+      "stars": 28871,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704618,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -132,10 +133,10 @@
         "style",
         "visual"
       ],
-      "stars": 28869,
+      "stars": 28871,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704617,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -151,10 +152,10 @@
         "css",
         "html"
       ],
-      "stars": 28869,
+      "stars": 28871,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704597,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -179,10 +180,10 @@
         "test",
         "user"
       ],
-      "stars": 28869,
+      "stars": 28871,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704597,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -199,10 +200,10 @@
         "frame",
         "slide"
       ],
-      "stars": 28869,
+      "stars": 28871,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704629,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -228,10 +229,10 @@
         "test",
         "user"
       ],
-      "stars": 28869,
+      "stars": 28871,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704606,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -255,10 +256,10 @@
         "test",
         "user"
       ],
-      "stars": 28869,
+      "stars": 28871,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704590,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -276,10 +277,10 @@
         "style",
         "visual"
       ],
-      "stars": 28869,
+      "stars": 28871,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704610,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -301,11 +302,37 @@
         "test",
         "user"
       ],
-      "stars": 127635,
+      "stars": 127644,
+      "probe": "Qwen3 8B",
+      "graded": 1798704593,
+      "checks": 5,
+      "since": 1798705036
+    },
+    {
+      "id": "addyosmani/agent-skills/browser-testing-with-devtools",
+      "path": "skills/browser-testing-with-devtools/SKILL.md",
+      "kind": "write",
+      "revision": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
+      "sha256": "16375691721c2dd26b36037d2090509ea5c10628f336161a591900e25ca3fd00",
+      "size": 14684,
+      "license": "MIT",
+      "score": 90,
+      "features": [
+        "action",
+        "code",
+        "content",
+        "output",
+        "plan",
+        "review",
+        "test",
+        "user"
+      ],
+      "track": "project",
+      "stars": 127644,
       "probe": "Qwen3 8B",
       "checks": 5,
-      "graded": 1798704593,
-      "since": 1798705036
+      "graded": 1798712368,
+      "since": 1798712456
     },
     {
       "id": "addyosmani/agent-skills/code-review-and-quality",
@@ -329,10 +356,10 @@
         "test",
         "user"
       ],
-      "stars": 127635,
+      "stars": 127644,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704587,
+      "checks": 5,
       "since": 1798704754
     },
     {
@@ -355,11 +382,38 @@
         "test",
         "user"
       ],
-      "stars": 127635,
+      "stars": 127644,
+      "probe": "Qwen3 8B",
+      "graded": 1798704638,
+      "checks": 5,
+      "since": 1798705036
+    },
+    {
+      "id": "addyosmani/agent-skills/constraint-driven-development",
+      "path": "skills/constraint-driven-development/SKILL.md",
+      "kind": "write",
+      "revision": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
+      "sha256": "c4d6a5de1ed4a82073d2ffa60301766e250ffd628ca5cfd98856cafd2a35a9ca",
+      "size": 22671,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "code",
+        "example",
+        "format",
+        "output",
+        "plan",
+        "question",
+        "review",
+        "test",
+        "user"
+      ],
+      "track": "project",
+      "stars": 127644,
       "probe": "Qwen3 8B",
       "checks": 5,
-      "graded": 1798704638,
-      "since": 1798705036
+      "graded": 1798712377,
+      "since": 1798712390
     },
     {
       "id": "addyosmani/agent-skills/debugging-and-error-recovery",
@@ -377,11 +431,36 @@
         "test",
         "user"
       ],
-      "stars": 127635,
+      "stars": 127644,
+      "probe": "Qwen3 8B",
+      "graded": 1798704598,
+      "checks": 5,
+      "since": 1798704909
+    },
+    {
+      "id": "addyosmani/agent-skills/deprecation-and-migration",
+      "path": "skills/deprecation-and-migration/SKILL.md",
+      "kind": "write",
+      "revision": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
+      "sha256": "ba524b037560f03af732ee8ef3ea0bd803e9da68c6a1f22655c92bff41249f90",
+      "size": 13230,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "code",
+        "example",
+        "plan",
+        "question",
+        "test",
+        "user"
+      ],
+      "track": "project",
+      "stars": 127644,
       "probe": "Qwen3 8B",
       "checks": 5,
-      "graded": 1798704598,
-      "since": 1798704909
+      "graded": 1798712401,
+      "since": 1798712456
     },
     {
       "id": "addyosmani/agent-skills/documentation-and-adrs",
@@ -402,11 +481,38 @@
         "test",
         "user"
       ],
-      "stars": 127635,
+      "stars": 127644,
+      "probe": "Qwen3 8B",
+      "graded": 1798704610,
+      "checks": 5,
+      "since": 1798704909
+    },
+    {
+      "id": "addyosmani/agent-skills/doubt-driven-development",
+      "path": "skills/doubt-driven-development/SKILL.md",
+      "kind": "write",
+      "revision": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
+      "sha256": "f2f381941259630dde8163c7a1640b04b8a4675f0b25d3db3cf7e73abc4c64f8",
+      "size": 16755,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "code",
+        "example",
+        "format",
+        "output",
+        "question",
+        "review",
+        "test",
+        "user"
+      ],
+      "track": "project",
+      "stars": 127644,
       "probe": "Qwen3 8B",
       "checks": 5,
-      "graded": 1798704610,
-      "since": 1798704909
+      "graded": 1798712379,
+      "since": 1798712456
     },
     {
       "id": "addyosmani/agent-skills/frontend-ui-engineering",
@@ -423,11 +529,88 @@
         "responsive",
         "typography"
       ],
-      "stars": 127635,
+      "stars": 127644,
+      "probe": "Qwen3 8B",
+      "graded": 1798704601,
+      "checks": 5,
+      "since": 1798704754
+    },
+    {
+      "id": "addyosmani/agent-skills/incremental-implementation",
+      "path": "skills/incremental-implementation/SKILL.md",
+      "kind": "write",
+      "revision": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
+      "sha256": "91364c5768309c0787a17f017de877cab40d199f1c2f320b007fc1f05188da72",
+      "size": 9630,
+      "license": "MIT",
+      "score": 90,
+      "features": [
+        "action",
+        "code",
+        "format",
+        "review",
+        "test",
+        "user"
+      ],
+      "track": "project",
+      "stars": 127644,
       "probe": "Qwen3 8B",
       "checks": 5,
-      "graded": 1798704601,
-      "since": 1798704754
+      "graded": 1798712338,
+      "since": 1798712338
+    },
+    {
+      "id": "addyosmani/agent-skills/performance-optimization",
+      "path": "skills/performance-optimization/SKILL.md",
+      "kind": "write",
+      "revision": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
+      "sha256": "4faf8222e2f1adf55458501bb3ab16fee81b229041421a8b733feb545af26853",
+      "size": 16904,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "code",
+        "content",
+        "format",
+        "plan",
+        "review",
+        "test",
+        "user"
+      ],
+      "track": "project",
+      "stars": 127644,
+      "probe": "Qwen3 8B",
+      "checks": 5,
+      "graded": 1798712379,
+      "since": 1798712456
+    },
+    {
+      "id": "addyosmani/agent-skills/planning-and-task-breakdown",
+      "path": "skills/planning-and-task-breakdown/SKILL.md",
+      "kind": "write",
+      "revision": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
+      "sha256": "79a81f25f4e32ad94fb654e6fa85f63cc69455f1ff2edc8704647d4e0d6c23e1",
+      "size": 10678,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "code",
+        "example",
+        "output",
+        "plan",
+        "question",
+        "review",
+        "test",
+        "user"
+      ],
+      "track": "project",
+      "stars": 127644,
+      "probe": "Qwen3 8B",
+      "checks": 5,
+      "graded": 1798712415,
+      "since": 1798712456
     },
     {
       "id": "addyosmani/agent-skills/shipping-and-launch",
@@ -448,10 +631,10 @@
         "test",
         "user"
       ],
-      "stars": 127635,
+      "stars": 127644,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704576,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -472,10 +655,10 @@
         "review",
         "user"
       ],
-      "stars": 127635,
+      "stars": 127644,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704652,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -498,17 +681,17 @@
         "test",
         "user"
       ],
-      "stars": 127635,
+      "stars": 127644,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704577,
+      "checks": 5,
       "since": 1798704835
     },
     {
       "id": "alirezarezvani/claude-skills/ab-test-setup",
       "path": "marketing-skill/skills/ab-test-setup/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "4b3bbda67729fd69fe7d20431a9ef7f20595a7d229e5ac8e417ac2f0af4756bc",
       "size": 10129,
       "license": "MIT",
@@ -527,17 +710,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704578,
+      "checks": 5,
       "since": 1798704754
     },
     {
       "id": "alirezarezvani/claude-skills/ad-creative",
       "path": "marketing-skill/skills/ad-creative/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "457088cb0308d860f486ebc9a7c7039682148792ba2c379e9cb9c5792ad382e7",
       "size": 11094,
       "license": "MIT",
@@ -557,17 +740,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704642,
+      "checks": 5,
       "since": 1798705068
     },
     {
       "id": "alirezarezvani/claude-skills/agile-product-owner",
       "path": "product-team/agile-product-owner/skills/agile-product-owner/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "30d0cd528a9cecf27c178660dc879e19c9c4661bac43bf013941b3f27579d202",
       "size": 12602,
       "license": "MIT",
@@ -586,17 +769,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704608,
+      "checks": 5,
       "since": 1798704754
     },
     {
       "id": "alirezarezvani/claude-skills/brand-guidelines",
       "path": "marketing-skill/skills/brand-guidelines/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "039422de952148aecbb46a5ffeb1f3d24bcf116127d48c7ae35b770de1b3d74d",
       "size": 5117,
       "license": "MIT",
@@ -612,17 +795,17 @@
         "review",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704643,
+      "checks": 5,
       "since": 1798705068
     },
     {
       "id": "alirezarezvani/claude-skills/campaign-analytics",
       "path": "marketing-skill/skills/campaign-analytics/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "6871f7af53d9065c358cf3a34dee7b0a54e332aaaf68a6b70ea8e4b1845c4952",
       "size": 8357,
       "license": "MIT",
@@ -636,17 +819,17 @@
         "review",
         "test"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704661,
+      "checks": 5,
       "since": 1798705068
     },
     {
       "id": "alirezarezvani/claude-skills/capacity-planner",
       "path": "business-operations/skills/capacity-planner/SKILL.md",
       "kind": "office",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "ffc941c0274d9e1b32f6b7701c99330e5395c13a4dd9dc76143ec32803c5116d",
       "size": 11653,
       "license": "MIT",
@@ -656,17 +839,17 @@
         "document",
         "markdown"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704678,
+      "checks": 5,
       "since": 1798705036
     },
     {
       "id": "alirezarezvani/claude-skills/churn-prevention",
       "path": "marketing-skill/skills/churn-prevention/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "de06eb233133f9c4328cf00a31b53e3cebc3e2f838dfa15fc66b879df50712c7",
       "size": 10833,
       "license": "MIT",
@@ -683,17 +866,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704662,
+      "checks": 5,
       "since": 1798705068
     },
     {
       "id": "alirezarezvani/claude-skills/cinematic-shot-prompting",
       "path": "marketing-skill/skills/cinematic-shot-prompting/SKILL.md",
       "kind": "image",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "e1016112bee546c3708095d3163bda56401461a63ea9e81b9228d44a7f512924",
       "size": 4272,
       "license": "MIT",
@@ -701,17 +884,17 @@
       "features": [
         "prompt"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704610,
+      "checks": 5,
       "since": 1798704835
     },
     {
       "id": "alirezarezvani/claude-skills/codebase-onboarding",
       "path": "engineering/skills/codebase-onboarding/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "a4820b931f640075187ccb76204327d9d005f58f2f4dbf2863f8c5c28eaa0fda",
       "size": 2476,
       "license": "MIT",
@@ -723,19 +906,19 @@
         "format",
         "output"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704695,
+      "checks": 5,
       "since": 1798705068
     },
     {
       "id": "alirezarezvani/claude-skills/cold-email",
       "path": "marketing-skill/skills/cold-email/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
-      "sha256": "128387bf9cc482c008e8b10161579a053e9269db75b7f11f99ebc4fd110df429",
-      "size": 14338,
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
+      "sha256": "ea3b9384f00e4e50f7e2be474c18e648d4c3df98ed6b1d126428adc7fa3234b4",
+      "size": 14773,
       "license": "MIT",
       "score": 100,
       "features": [
@@ -751,19 +934,19 @@
         "review",
         "test"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
       "checks": 5,
-      "graded": 1798704603,
-      "since": 1798704835
+      "graded": 1798712333,
+      "since": 1798712338
     },
     {
       "id": "alirezarezvani/claude-skills/competitor-alternatives",
       "path": "marketing-skill/skills/competitor-alternatives/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
-      "sha256": "91545bd1c1e51fc0ff4451e1a9ee67512cf01b6904502b3ccb611f536d299137",
-      "size": 10826,
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
+      "sha256": "ec5954c41837ff102c1331354494a9f0a4fb31cab0f100eeee18bec0997355d7",
+      "size": 11935,
       "license": "MIT",
       "score": 100,
       "features": [
@@ -780,17 +963,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
       "checks": 5,
-      "graded": 1798704664,
-      "since": 1798705036
+      "graded": 1798712407,
+      "since": 1798712456
     },
     {
       "id": "alirezarezvani/claude-skills/content-creator",
       "path": "marketing-skill/skills/content-creator/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "16df1922f3abb1036b5e7b7ed2270d52dba79476151bc6dec7f24e7ab70ffac3",
       "size": 3007,
       "license": "MIT",
@@ -801,17 +984,17 @@
         "plan",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704686,
+      "checks": 5,
       "since": 1798705068
     },
     {
       "id": "alirezarezvani/claude-skills/content-humanizer",
       "path": "marketing-skill/skills/content-humanizer/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "6350b643b7a8aa8bbf713105ee61c069ab419448461311b74ba14afe2ecf189e",
       "size": 14554,
       "license": "MIT",
@@ -829,17 +1012,17 @@
         "question",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704618,
+      "checks": 5,
       "since": 1798704754
     },
     {
       "id": "alirezarezvani/claude-skills/content-production",
       "path": "marketing-skill/skills/content-production/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "db76e6db461c193ebf8fb4db5e7f156528765b22fb7c1551729f6866fa4f91ec",
       "size": 11410,
       "license": "MIT",
@@ -856,17 +1039,17 @@
         "question",
         "review"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704637,
+      "checks": 5,
       "since": 1798704754
     },
     {
       "id": "alirezarezvani/claude-skills/content-strategy",
       "path": "marketing-skill/skills/content-strategy/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "f7ae4f59ce23f1378924cfb3e52e0abc7bc6ca4f346ba6dcf1a2e466c14478b5",
       "size": 6832,
       "license": "MIT",
@@ -884,19 +1067,19 @@
         "review",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704625,
+      "checks": 5,
       "since": 1798704754
     },
     {
       "id": "alirezarezvani/claude-skills/copy-editing",
       "path": "marketing-skill/skills/copy-editing/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
-      "sha256": "ec201e3eed7679e7205aef44aa6b6175f411ddcc29757367858bd5fb3e4df63c",
-      "size": 9445,
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
+      "sha256": "3e4a8a1014565b1c4c03d8671eac1cb4ae4224f2b4fb435bfd5754be44215f62",
+      "size": 10227,
       "license": "MIT",
       "score": 100,
       "features": [
@@ -912,17 +1095,17 @@
         "review",
         "test"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
       "checks": 5,
-      "graded": 1798704628,
-      "since": 1798704909
+      "graded": 1798712358,
+      "since": 1798712390
     },
     {
       "id": "alirezarezvani/claude-skills/copywriting",
       "path": "marketing-skill/skills/copywriting/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "32e29c26eeb3c678b673bd9d5fd17460ff6a9550fcc7c4ca3394502fb8d93a29",
       "size": 10155,
       "license": "MIT",
@@ -941,17 +1124,17 @@
         "review",
         "test"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704702,
+      "checks": 5,
       "since": 1798705036
     },
     {
       "id": "alirezarezvani/claude-skills/demo-video",
       "path": "engineering/demo-video/skills/demo-video/SKILL.md",
       "kind": "video",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "c7acf89df6b370bf59dbc54abf10fe575ae73452905b1e40fff4bdd01dfc8dd6",
       "size": 5091,
       "license": "MIT",
@@ -964,17 +1147,17 @@
         "slide",
         "video"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704742,
+      "checks": 5,
       "since": 1798705036
     },
     {
       "id": "alirezarezvani/claude-skills/design-system",
       "path": "markdown-html/skills/design-system/SKILL.md",
       "kind": "code",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "2f30c98ffc1240ff794c4eb02c1e3c6cd99d40de666acabbed749dc770789550",
       "size": 10974,
       "license": "MIT",
@@ -986,17 +1169,17 @@
         "layout",
         "typography"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704611,
+      "checks": 5,
       "since": 1798704835
     },
     {
       "id": "alirezarezvani/claude-skills/email-sequence",
       "path": "marketing-skill/skills/email-sequence/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "da7b1dd533e6762966ac84e80040774b842a5ab5a9ba19ea0bd540bc37583be6",
       "size": 5755,
       "license": "MIT",
@@ -1014,17 +1197,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704689,
+      "checks": 5,
       "since": 1798705036
     },
     {
       "id": "alirezarezvani/claude-skills/internal-comms",
       "path": "business-operations/skills/internal-comms/SKILL.md",
       "kind": "office",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "24df7c5393d61d36a7baf122a6d543063951245abe25eced11f7ca6740f2e40e",
       "size": 13247,
       "license": "MIT",
@@ -1036,19 +1219,19 @@
         "markdown",
         "table"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704635,
+      "checks": 5,
       "since": 1798704835
     },
     {
       "id": "alirezarezvani/claude-skills/landing-page-generator",
       "path": "product-team/skills/landing-page-generator/SKILL.md",
       "kind": "code",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
-      "sha256": "91933e82084d9b665130a2220a616babd8a26d0d52ce37806f98f53d654fe314",
-      "size": 10680,
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
+      "sha256": "53913d82d945c3267cf7de3491474ba926b69fd1fa74942ba8e1c0238d97c19a",
+      "size": 11010,
       "license": "MIT",
       "score": 95,
       "features": [
@@ -1056,19 +1239,19 @@
         "html",
         "layout"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
       "checks": 5,
-      "graded": 1798704723,
-      "since": 1798705068
+      "graded": 1798712315,
+      "since": 1798712315
     },
     {
       "id": "alirezarezvani/claude-skills/launch-strategy",
       "path": "marketing-skill/skills/launch-strategy/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
-      "sha256": "11b99f22434e7ab03ff1787dccdb9a5ad65e85d6a4206088ebd7a22e455f99fb",
-      "size": 5625,
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
+      "sha256": "ab553edd93d1a1a20fc0685bf7d3b2ac9a31a0fd0023c8585682202cf57d7ec8",
+      "size": 6072,
       "license": "MIT",
       "score": 100,
       "features": [
@@ -1082,17 +1265,17 @@
         "question",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
       "checks": 5,
-      "graded": 1798704637,
-      "since": 1798704909
+      "graded": 1798712358,
+      "since": 1798712390
     },
     {
       "id": "alirezarezvani/claude-skills/linkedin-content",
       "path": "marketing/linkedin/skills/linkedin-content/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "e15761aecfc6c6fc68714a29305e9444ffcfbc7092f7fbe2131e7878f72d28f2",
       "size": 5175,
       "license": "MIT",
@@ -1106,17 +1289,17 @@
         "question",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704621,
+      "checks": 5,
       "since": 1798704835
     },
     {
       "id": "alirezarezvani/claude-skills/linkedin-profile",
       "path": "marketing/linkedin/skills/linkedin-profile/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "41e8f0574640c70efbdff78ef75d94fce6d97e6bd0a94e8f261adc28eba67293",
       "size": 4786,
       "license": "MIT",
@@ -1129,17 +1312,17 @@
         "review",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704719,
+      "checks": 5,
       "since": 1798705036
     },
     {
       "id": "alirezarezvani/claude-skills/linkedin-strategy",
       "path": "marketing/linkedin/skills/linkedin-strategy/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "229e44804ed78986e559a371655e5772acf256d0c4ecaed2af70a00937a5b510",
       "size": 4775,
       "license": "MIT",
@@ -1152,17 +1335,17 @@
         "question",
         "review"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704629,
+      "checks": 5,
       "since": 1798704835
     },
     {
       "id": "alirezarezvani/claude-skills/local-seo-manager",
       "path": "marketing-skill/skills/local-seo-manager/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "668f62b854e9cd5f993c2dff9bec63727cea0ed3cc320a161e56b784d5f174bc",
       "size": 12927,
       "license": "MIT",
@@ -1179,17 +1362,17 @@
         "review",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704645,
+      "checks": 5,
       "since": 1798704909
     },
     {
       "id": "alirezarezvani/claude-skills/market-research",
       "path": "research-ops/skills/market-research/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "b835c54b2681b4ff1768181c3b03108073289f2a07963ad101d72133b84d9657",
       "size": 9857,
       "license": "MIT",
@@ -1205,17 +1388,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704636,
+      "checks": 5,
       "since": 1798704835
     },
     {
       "id": "alirezarezvani/claude-skills/marketing-ideas",
       "path": "marketing-skill/skills/marketing-ideas/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "c5f217a4fe511488fd27a0f3fde7da84f5c6865f8aef7b7ee5e3d8f76e855b93",
       "size": 7745,
       "license": "MIT",
@@ -1234,17 +1417,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704646,
+      "checks": 5,
       "since": 1798704835
     },
     {
       "id": "alirezarezvani/claude-skills/marketing-psychology",
       "path": "marketing-skill/skills/marketing-psychology/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "1d0a76f3d80d672aceeae11c69ea3f7ffe3bb978a069d31198979843bb859963",
       "size": 6669,
       "license": "MIT",
@@ -1260,17 +1443,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704706,
+      "checks": 5,
       "since": 1798705068
     },
     {
       "id": "alirezarezvani/claude-skills/marketing-strategy-pmm",
       "path": "marketing-skill/skills/marketing-strategy-pmm/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "b029bdfac2003eb299a9b2a1f2ad6128bf2b99473eb87bd3b3786f41167dee1a",
       "size": 12083,
       "license": "MIT",
@@ -1288,17 +1471,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704619,
+      "checks": 5,
       "since": 1798704754
     },
     {
       "id": "alirezarezvani/claude-skills/md-document",
       "path": "markdown-html/skills/md-document/SKILL.md",
       "kind": "office",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "f5092b8235be4ccdff73b9b013bd8be3929b13b1090b6b4fa3b524be571a853c",
       "size": 6277,
       "license": "MIT",
@@ -1309,17 +1492,17 @@
         "markdown",
         "table"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704754,
+      "checks": 5,
       "since": 1798705036
     },
     {
       "id": "alirezarezvani/claude-skills/md-slides",
       "path": "markdown-html/skills/md-slides/SKILL.md",
       "kind": "video",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "c4178ff4032f73dfdde72d58f820dc6f79e66591cc92ea0d22eb54839be08b2c",
       "size": 5954,
       "license": "MIT",
@@ -1329,17 +1512,17 @@
         "motion",
         "slide"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704740,
+      "checks": 5,
       "since": 1798705068
     },
     {
       "id": "alirezarezvani/claude-skills/meeting-analyzer",
       "path": "project-management/skills/meeting-analyzer/SKILL.md",
       "kind": "office",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "6f7b107c1ab57869ba9a821e1271a6126e5beb3cafc93d5c130884cbd9d69054",
       "size": 11793,
       "license": "MIT",
@@ -1351,17 +1534,17 @@
         "summary",
         "table"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704740,
+      "checks": 5,
       "since": 1798705068
     },
     {
       "id": "alirezarezvani/claude-skills/meetings",
       "path": "productivity/meetings/skills/meetings/SKILL.md",
       "kind": "office",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "02a63b91ad7363f5c2f02bf2639c6cf7b80ea1a8d10361531d1bc29d1404a296",
       "size": 6003,
       "license": "MIT",
@@ -1372,17 +1555,17 @@
         "summary",
         "table"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704767,
+      "checks": 5,
       "since": 1798705068
     },
     {
       "id": "alirezarezvani/claude-skills/meta-research",
       "path": "research/meta-research/skills/meta-research/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "cfed78d2393d87cbacf860fffc0b27df8068ca3332910a2e53cf0a16ae368a30",
       "size": 7571,
       "license": "MIT",
@@ -1394,17 +1577,42 @@
         "review",
         "test"
       ],
-      "stars": 31807,
+      "stars": 31813,
+      "probe": "Qwen3 8B",
+      "graded": 1798704660,
+      "checks": 5,
+      "since": 1798704754
+    },
+    {
+      "id": "alirezarezvani/claude-skills/new-hire-onboarding",
+      "path": "business-operations/new-hire-onboarding/skills/new-hire-onboarding/SKILL.md",
+      "kind": "write",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
+      "sha256": "907bccfd5329f3df889922859a30b88e5269ae52ff700235a23782d8d75b1df4",
+      "size": 7713,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "code",
+        "example",
+        "format",
+        "output",
+        "plan",
+        "question",
+        "review",
+        "user"
+      ],
+      "stars": 31813,
       "probe": "Qwen3 8B",
       "checks": 5,
-      "graded": 1798704660,
-      "since": 1798704754
+      "graded": 1798712314,
+      "since": 1798712346
     },
     {
       "id": "alirezarezvani/claude-skills/onboarding-cro",
       "path": "marketing-skill/skills/onboarding-cro/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "1a5f2bf0a4a488b56a62d78708a39ac7a4279a17a0154ac6e1965cf2018a0e26",
       "size": 8795,
       "license": "MIT",
@@ -1421,17 +1629,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704646,
+      "checks": 5,
       "since": 1798704754
     },
     {
       "id": "alirezarezvani/claude-skills/pricing-strategist",
       "path": "commercial/skills/pricing-strategist/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "661e17f9cf887ee438fcadd468c4e12a51ddc27bca8f73377bf02f97cd629a89",
       "size": 9139,
       "license": "MIT",
@@ -1445,17 +1653,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704740,
+      "checks": 5,
       "since": 1798705068
     },
     {
       "id": "alirezarezvani/claude-skills/pricing-strategy",
       "path": "marketing-skill/skills/pricing-strategy/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "2b93ad0b705c9bf78a5ff4830f86acd6599a2cf37a4dca9d9b9c5c13eb268bd9",
       "size": 13970,
       "license": "MIT",
@@ -1472,17 +1680,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704656,
+      "checks": 5,
       "since": 1798704909
     },
     {
       "id": "alirezarezvani/claude-skills/process-mapper",
       "path": "business-operations/skills/process-mapper/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "72d9cf4b24f2e1af07569b37d7dbe622120aa542a35b82d43b0dbb34fb9e0f1c",
       "size": 8452,
       "license": "MIT",
@@ -1496,17 +1704,17 @@
         "question",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704732,
+      "checks": 5,
       "since": 1798705036
     },
     {
       "id": "alirezarezvani/claude-skills/product-analytics",
       "path": "product-team/skills/product-analytics/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "1c459548d5209d83b97a19bdfbf1add985284a39a806d9c5ed471d01e811a250",
       "size": 5501,
       "license": "MIT",
@@ -1520,17 +1728,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704668,
+      "checks": 5,
       "since": 1798704909
     },
     {
       "id": "alirezarezvani/claude-skills/product-discovery",
       "path": "product-team/skills/product-discovery/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "43e0cd33a839c94793ea6ad76df382e888aea2a7f1dd1e4d258492e1c43bf64a",
       "size": 3301,
       "license": "MIT",
@@ -1545,17 +1753,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704767,
+      "checks": 5,
       "since": 1798705036
     },
     {
       "id": "alirezarezvani/claude-skills/product-manager-toolkit",
       "path": "product-team/skills/product-manager-toolkit/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "ecd62fa7837d451d68f505350a95756d27384f0bbec8dbbb0ed01e6a3668953c",
       "size": 9988,
       "license": "MIT",
@@ -1574,17 +1782,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704656,
+      "checks": 5,
       "since": 1798704835
     },
     {
       "id": "alirezarezvani/claude-skills/product-research",
       "path": "research-ops/skills/product-research/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "676beb9d51429668a16626ed9ab5ad2053403b4cbd89f7cab9a0ea9f99409957",
       "size": 10745,
       "license": "MIT",
@@ -1600,17 +1808,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704655,
+      "checks": 5,
       "since": 1798704835
     },
     {
       "id": "alirezarezvani/claude-skills/product-skills",
       "path": "product-team/skills/product-skills/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "20037526b01544180d417d67f3a473e2be99ed9940f4b3630484971965ab6277",
       "size": 9829,
       "license": "MIT",
@@ -1625,17 +1833,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704792,
+      "checks": 5,
       "since": 1798705068
     },
     {
       "id": "alirezarezvani/claude-skills/product-strategist",
       "path": "product-team/skills/product-strategist/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "f7a98a1e96fca68a18b16cab80019386b22f2eb1f170f03a90447b4548297b64",
       "size": 7026,
       "license": "MIT",
@@ -1649,17 +1857,17 @@
         "review",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704796,
+      "checks": 5,
       "since": 1798705036
     },
     {
       "id": "alirezarezvani/claude-skills/quality-documentation-manager",
       "path": "ra-qm-team/skills/quality-documentation-manager/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "99d4b0787f18641f0b8df70c61eb6a3b5abdb319c9ff7a46ab840bb9c2364d89",
       "size": 15490,
       "license": "MIT",
@@ -1676,17 +1884,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704695,
+      "checks": 5,
       "since": 1798704909
     },
     {
       "id": "alirezarezvani/claude-skills/referral-program",
       "path": "marketing-skill/skills/referral-program/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "895c9a0bd7dc7c0fb05f7c94ee7b6a1aed51f9acade398ccc46105b8f6ce53a3",
       "size": 13627,
       "license": "MIT",
@@ -1707,17 +1915,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704667,
+      "checks": 5,
       "since": 1798704754
     },
     {
       "id": "alirezarezvani/claude-skills/research",
       "path": "research/research/skills/research/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "52e1547cb94514c42b703f05d63d60d4b99ced3c90d7b59290649d9ec3d46a83",
       "size": 16661,
       "license": "MIT",
@@ -1733,17 +1941,17 @@
         "review",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704780,
+      "checks": 5,
       "since": 1798705036
     },
     {
       "id": "alirezarezvani/claude-skills/research-ops-skills",
       "path": "research-ops/skills/research-ops-skills/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "47b24569c11697b9cd095da4834a39e43da0498db7419dd0b16af50a92176f34",
       "size": 10598,
       "license": "MIT",
@@ -1758,17 +1966,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704803,
+      "checks": 5,
       "since": 1798705068
     },
     {
       "id": "alirezarezvani/claude-skills/research-summarizer",
       "path": "product-team/research-summarizer/skills/research-summarizer/SKILL.md",
       "kind": "office",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "90d6cfb1452c4f3e72dca560d0df0db62ab9d951ec16fa66e9381548d8ca6264",
       "size": 10670,
       "license": "MIT",
@@ -1781,17 +1989,17 @@
         "summary",
         "table"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704817,
+      "checks": 5,
       "since": 1798705068
     },
     {
       "id": "alirezarezvani/claude-skills/roadmap-communicator",
       "path": "product-team/skills/roadmap-communicator/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "a9c7e80cb0d71b8c4459e2308c68a175db418eeeecd9d85025e030ce8feeefd0",
       "size": 2589,
       "license": "MIT",
@@ -1806,17 +2014,17 @@
         "plan",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704678,
+      "checks": 5,
       "since": 1798704909
     },
     {
       "id": "alirezarezvani/claude-skills/senior-pm",
       "path": "project-management/skills/senior-pm/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "4a81c00f9d9c8e3eaf0ce4cacd6f0cfb8b7eaa95cbd4a44e527374d9b0899ee7",
       "size": 16078,
       "license": "MIT",
@@ -1833,19 +2041,19 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704782,
+      "checks": 5,
       "since": 1798705068
     },
     {
       "id": "alirezarezvani/claude-skills/seo-audit",
       "path": "marketing-skill/skills/seo-audit/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
-      "sha256": "82a952c3ff3da02cb204ccca8beec2db9f4f7a3c1d3fdbb853fe8339ccca2012",
-      "size": 7412,
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
+      "sha256": "0cbf29f38b6942601499f065f27761f5c62e8aefc5d2237a308ef4486ea86361",
+      "size": 8118,
       "license": "MIT",
       "score": 100,
       "features": [
@@ -1860,17 +2068,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
       "checks": 5,
-      "graded": 1798704678,
-      "since": 1798704909
+      "graded": 1798712345,
+      "since": 1798712390
     },
     {
       "id": "alirezarezvani/claude-skills/social-content",
       "path": "marketing-skill/skills/social-content/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "95a132023cc6ebe69461a209d999a4a22698eee5e803b222487eb23e57d0353f",
       "size": 11055,
       "license": "MIT",
@@ -1889,17 +2097,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704838,
+      "checks": 5,
       "since": 1798705068
     },
     {
       "id": "alirezarezvani/claude-skills/social-media-manager",
       "path": "marketing-skill/skills/social-media-manager/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "1086ffe1fa60cc3c6074137fd4104e8b84e74a196df4256e983f89f7fb1b775d",
       "size": 9330,
       "license": "MIT",
@@ -1916,17 +2124,17 @@
         "question",
         "test"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704716,
+      "checks": 5,
       "since": 1798704909
     },
     {
       "id": "alirezarezvani/claude-skills/source-audit",
       "path": "marketing-skill/skills/source-audit/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "f908c63a8898754ab257cf097de99532b389b3d94a66af49b940b43b31ecab9a",
       "size": 4407,
       "license": "MIT",
@@ -1938,17 +2146,17 @@
         "review",
         "test"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704655,
+      "checks": 5,
       "since": 1798704754
     },
     {
       "id": "alirezarezvani/claude-skills/stage-launch",
       "path": "agent-launcher/skills/stage-launch/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "4e6e60dc5ad36dfdb84ccaa3f1b26ef4780fd6ebc2b1366b8bfbe411a6499f42",
       "size": 3431,
       "license": "MIT",
@@ -1958,17 +2166,17 @@
         "question",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704708,
+      "checks": 5,
       "since": 1798704909
     },
     {
       "id": "alirezarezvani/claude-skills/support-ops",
       "path": "business-growth/skills/support-ops/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "495a3aa7620144ef5c439be6fc79c5769fe74a46955f24998aa53db1b76cc44d",
       "size": 5802,
       "license": "MIT",
@@ -1982,17 +2190,17 @@
         "review",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704717,
+      "checks": 5,
       "since": 1798704909
     },
     {
       "id": "alirezarezvani/claude-skills/tdd-guide",
       "path": "engineering-team/skills/tdd-guide/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "97a6f4a3c65c9bdfceab49e52e7a4a77f5a01e4e11ae50a61a967a7da0fb20f6",
       "size": 13935,
       "license": "MIT",
@@ -2008,17 +2216,17 @@
         "test",
         "user"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704826,
+      "checks": 5,
       "since": 1798705068
     },
     {
       "id": "alirezarezvani/claude-skills/team-communications",
       "path": "project-management/skills/team-communications/SKILL.md",
       "kind": "office",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "99e9cb57717c31c0bb7be327f5b6cb0b7f21f5faac92b4b8c7390b44d85651c8",
       "size": 3947,
       "license": "MIT",
@@ -2027,17 +2235,17 @@
         "data",
         "summary"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704672,
+      "checks": 5,
       "since": 1798704835
     },
     {
       "id": "alirezarezvani/claude-skills/ui-design-system",
       "path": "product-team/skills/ui-design-system/SKILL.md",
       "kind": "code",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "fc4b995195895e8a20b57afe806e9e1bf3c367eecf6427cf253f11485698e0f8",
       "size": 10614,
       "license": "MIT",
@@ -2050,17 +2258,17 @@
         "responsive",
         "typography"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704873,
+      "checks": 5,
       "since": 1798705068
     },
     {
       "id": "alirezarezvani/claude-skills/video-animatic",
       "path": "video/skills/video-animatic/SKILL.md",
       "kind": "video",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "75a40280528282a255868802948ff98b8cb0ae1b74674678431ac0613d51524d",
       "size": 5084,
       "license": "MIT",
@@ -2073,17 +2281,17 @@
         "timeline",
         "video"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704830,
+      "checks": 5,
       "since": 1798705036
     },
     {
       "id": "alirezarezvani/claude-skills/video-beat-board",
       "path": "video/skills/video-beat-board/SKILL.md",
       "kind": "video",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "fc1f1609e14900d29c13eb8152566f5ecbc848222169d15b2c16477a675f85ff",
       "size": 3266,
       "license": "MIT",
@@ -2093,17 +2301,17 @@
         "scene",
         "video"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704687,
+      "checks": 5,
       "since": 1798704835
     },
     {
       "id": "alirezarezvani/claude-skills/video-conform",
       "path": "video/skills/video-conform/SKILL.md",
       "kind": "video",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "22aab7f720489217c723569fd33c8200b38c33a733b8d44a87da7e274bad0b06",
       "size": 2905,
       "license": "MIT",
@@ -2113,17 +2321,17 @@
         "scene",
         "video"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704750,
+      "checks": 5,
       "since": 1798704909
     },
     {
       "id": "alirezarezvani/claude-skills/video-content-strategist",
       "path": "marketing-skill/video-content-strategist/skills/video-content-strategist/SKILL.md",
       "kind": "video",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "85e78991ca9e7128a35a6e9a3792547cef3e1a20f7486f31f25a136decabf87e",
       "size": 11160,
       "license": "MIT",
@@ -2132,17 +2340,17 @@
         "frame",
         "video"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704780,
+      "checks": 5,
       "since": 1798704909
     },
     {
       "id": "alirezarezvani/claude-skills/video-director",
       "path": "video/skills/video-director/SKILL.md",
       "kind": "video",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "443374ffc9cb849fa3e50c6498d11c88b2fb7ba47dddb9aadce365be2c0ccc4d",
       "size": 5829,
       "license": "MIT",
@@ -2154,17 +2362,17 @@
         "timeline",
         "video"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704706,
+      "checks": 5,
       "since": 1798704754
     },
     {
       "id": "alirezarezvani/claude-skills/webinar-marketing",
       "path": "marketing-skill/skills/webinar-marketing/SKILL.md",
       "kind": "write",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "f970425e72c0d9e7aa03034effa4234be3f5f6e59d69767dcea308140f9390c7",
       "size": 12383,
       "license": "MIT",
@@ -2181,17 +2389,17 @@
         "plan",
         "question"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704699,
+      "checks": 5,
       "since": 1798704835
     },
     {
       "id": "alirezarezvani/claude-skills/weekly-review",
       "path": "productivity/weekly-review/skills/weekly-review/SKILL.md",
       "kind": "office",
-      "revision": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "revision": "a360dba7ac152f410d56ce6c68b0bd5dfb8583fa",
       "sha256": "1ac1bb8daf414834f8cdb0d62eaed97d1b8b81dce9ce1bb53263781c97766bde",
       "size": 5813,
       "license": "MIT",
@@ -2199,10 +2407,10 @@
       "features": [
         "action"
       ],
-      "stars": 31807,
+      "stars": 31813,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704819,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -2228,10 +2436,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704674,
+      "checks": 5,
       "since": 1798704754
     },
     {
@@ -2258,10 +2466,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704740,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -2286,10 +2494,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704677,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -2313,10 +2521,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704848,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -2341,10 +2549,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704751,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -2370,10 +2578,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704685,
+      "checks": 5,
       "since": 1798704754
     },
     {
@@ -2399,10 +2607,10 @@
         "review",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704769,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -2428,10 +2636,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704860,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -2457,10 +2665,10 @@
         "review",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704694,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -2487,10 +2695,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704883,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -2515,10 +2723,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704684,
+      "checks": 5,
       "since": 1798704754
     },
     {
@@ -2546,10 +2754,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704903,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -2575,10 +2783,10 @@
         "review",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704893,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -2605,10 +2813,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704799,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -2631,10 +2839,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704704,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -2660,10 +2868,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704808,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -2682,10 +2890,10 @@
         "style",
         "visual"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704854,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -2712,10 +2920,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704912,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -2741,10 +2949,10 @@
         "review",
         "test"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704712,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -2770,10 +2978,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704791,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -2796,10 +3004,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704929,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -2826,10 +3034,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704719,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -2856,10 +3064,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704854,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -2882,10 +3090,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704811,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -2910,10 +3118,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704845,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -2936,10 +3144,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704719,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -2965,10 +3173,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704731,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -2988,10 +3196,10 @@
         "review",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704878,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -3017,10 +3225,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704928,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -3047,10 +3255,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704731,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -3075,10 +3283,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704685,
+      "checks": 5,
       "since": 1798704754
     },
     {
@@ -3104,10 +3312,10 @@
         "test",
         "user"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704958,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -3128,10 +3336,10 @@
         "timeline",
         "video"
       ],
-      "stars": 70188,
+      "stars": 70251,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704745,
+      "checks": 5,
       "since": 1798704754
     },
     {
@@ -3146,10 +3354,10 @@
       "features": [
         "design"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704714,
+      "checks": 5,
       "since": 1798704754
     },
     {
@@ -3170,10 +3378,10 @@
         "review",
         "test"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704742,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -3196,11 +3404,38 @@
         "test",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
+      "probe": "Qwen3 8B",
+      "graded": 1798704893,
+      "checks": 5,
+      "since": 1798705036
+    },
+    {
+      "id": "github/awesome-copilot/breakdown-test",
+      "path": "skills/breakdown-test/SKILL.md",
+      "kind": "write",
+      "revision": "a76e5d427864407dd014a49602153da65083da3e",
+      "sha256": "83727ec30a986686f1bc8eaeeb42360379c11416a280c4e77d38d39e0e02555f",
+      "size": 14962,
+      "license": "MIT",
+      "score": 100,
+      "features": [
+        "action",
+        "code",
+        "format",
+        "goal",
+        "output",
+        "plan",
+        "review",
+        "test",
+        "user"
+      ],
+      "track": "project",
+      "stars": 42585,
       "probe": "Qwen3 8B",
       "checks": 5,
-      "graded": 1798704893,
-      "since": 1798705036
+      "graded": 1798712337,
+      "since": 1798712338
     },
     {
       "id": "github/awesome-copilot/bug-reproduction-brief",
@@ -3220,10 +3455,10 @@
         "review",
         "test"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704947,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -3244,10 +3479,10 @@
         "summary",
         "table"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704917,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -3269,10 +3504,10 @@
         "summary",
         "table"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704835,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -3292,10 +3527,10 @@
         "pdf",
         "summary"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704917,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -3318,10 +3553,10 @@
         "plan",
         "test"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704906,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -3340,10 +3575,10 @@
         "review",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704822,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -3362,10 +3597,10 @@
         "format",
         "goal"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704748,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -3380,10 +3615,10 @@
       "features": [
         "plan"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704758,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -3405,10 +3640,10 @@
         "question",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704846,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -3429,10 +3664,10 @@
         "review",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704855,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -3448,10 +3683,10 @@
         "image",
         "prompt"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704956,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -3475,10 +3710,10 @@
         "test",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704768,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -3501,10 +3736,10 @@
         "test",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704983,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -3527,10 +3762,10 @@
         "test",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704966,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -3551,10 +3786,10 @@
         "review",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704867,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -3575,10 +3810,10 @@
         "review",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704758,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -3598,10 +3833,10 @@
         "review",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798705006,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -3625,10 +3860,10 @@
         "test",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704979,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -3651,10 +3886,10 @@
         "test",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704971,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -3675,10 +3910,10 @@
         "test",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704945,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -3702,10 +3937,10 @@
         "test",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798705004,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -3729,10 +3964,10 @@
         "test",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704775,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -3753,10 +3988,10 @@
         "test",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704992,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -3774,11 +4009,34 @@
         "test",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
+      "probe": "Qwen3 8B",
+      "graded": 1798704984,
+      "checks": 5,
+      "since": 1798705068
+    },
+    {
+      "id": "github/awesome-copilot/java-junit",
+      "path": "skills/java-junit/SKILL.md",
+      "kind": "write",
+      "revision": "a76e5d427864407dd014a49602153da65083da3e",
+      "sha256": "836790283679a14b3e1c78ff2f5f596361f4b8155077355f4afa343a4355c537",
+      "size": 8417,
+      "license": "MIT",
+      "score": 90,
+      "features": [
+        "action",
+        "code",
+        "goal",
+        "test",
+        "user"
+      ],
+      "track": "project",
+      "stars": 42585,
       "probe": "Qwen3 8B",
       "checks": 5,
-      "graded": 1798704984,
-      "since": 1798705068
+      "graded": 1798712390,
+      "since": 1798712390
     },
     {
       "id": "github/awesome-copilot/macos-golden-gate-design",
@@ -3794,10 +4052,10 @@
         "layout",
         "typography"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798705051,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -3820,10 +4078,10 @@
         "question",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798705017,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -3839,10 +4097,10 @@
         "css",
         "html"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704898,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -3861,10 +4119,10 @@
         "summary",
         "table"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704730,
+      "checks": 5,
       "since": 1798704754
     },
     {
@@ -3885,10 +4143,10 @@
         "test",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704722,
+      "checks": 5,
       "since": 1798704754
     },
     {
@@ -3907,10 +4165,10 @@
         "responsive",
         "typography"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704790,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -3932,11 +4190,33 @@
         "review",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
+      "probe": "Qwen3 8B",
+      "graded": 1798705017,
+      "checks": 5,
+      "since": 1798705036
+    },
+    {
+      "id": "github/awesome-copilot/playwright-generate-test",
+      "path": "skills/playwright-generate-test/SKILL.md",
+      "kind": "write",
+      "revision": "a76e5d427864407dd014a49602153da65083da3e",
+      "sha256": "79dbb1a49fc5a6502788ccba1a4bd30769a017a1cc31d9db329d1326ea3d898f",
+      "size": 877,
+      "license": "MIT",
+      "score": 84,
+      "features": [
+        "code",
+        "goal",
+        "test",
+        "user"
+      ],
+      "track": "project",
+      "stars": 42585,
       "probe": "Qwen3 8B",
       "checks": 5,
-      "graded": 1798705017,
-      "since": 1798705036
+      "graded": 1798712323,
+      "since": 1798712346
     },
     {
       "id": "github/awesome-copilot/postgresql-code-review",
@@ -3951,10 +4231,10 @@
         "code",
         "review"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798705017,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -3974,10 +4254,10 @@
         "responsive",
         "typography"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704754,
+      "checks": 5,
       "since": 1798704754
     },
     {
@@ -3999,10 +4279,10 @@
         "test",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798705028,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -4024,10 +4304,10 @@
         "test",
         "user"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704738,
+      "checks": 5,
       "since": 1798704754
     },
     {
@@ -4048,10 +4328,10 @@
         "output",
         "plan"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704748,
+      "checks": 5,
       "since": 1798704754
     },
     {
@@ -4070,10 +4350,10 @@
         "layout",
         "responsive"
       ],
-      "stars": 42582,
+      "stars": 42585,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704751,
+      "checks": 5,
       "since": 1798704754
     },
     {
@@ -4093,10 +4373,10 @@
         "timeline",
         "video"
       ],
-      "stars": 117268,
+      "stars": 117334,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704796,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -4116,10 +4396,10 @@
         "timeline",
         "video"
       ],
-      "stars": 117268,
+      "stars": 117334,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704809,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -4140,10 +4420,10 @@
         "test",
         "user"
       ],
-      "stars": 60326,
+      "stars": 60336,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704802,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -4162,10 +4442,10 @@
         "review",
         "user"
       ],
-      "stars": 362847,
+      "stars": 362978,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704902,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -4186,10 +4466,10 @@
         "test",
         "user"
       ],
-      "stars": 362847,
+      "stars": 362978,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704815,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -4207,10 +4487,10 @@
         "review",
         "test"
       ],
-      "stars": 362847,
+      "stars": 362978,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798705039,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -4229,10 +4509,10 @@
         "test",
         "user"
       ],
-      "stars": 362847,
+      "stars": 362978,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704879,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -4252,10 +4532,10 @@
         "test",
         "user"
       ],
-      "stars": 362847,
+      "stars": 362978,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798705031,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -4278,10 +4558,10 @@
         "test",
         "user"
       ],
-      "stars": 362847,
+      "stars": 362978,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798705064,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -4302,10 +4582,10 @@
         "test",
         "user"
       ],
-      "stars": 362847,
+      "stars": 362978,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704820,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -4323,10 +4603,10 @@
         "test",
         "user"
       ],
-      "stars": 362847,
+      "stars": 362978,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704825,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -4345,10 +4625,10 @@
         "review",
         "user"
       ],
-      "stars": 362847,
+      "stars": 362978,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704890,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -4369,10 +4649,10 @@
         "review",
         "test"
       ],
-      "stars": 362847,
+      "stars": 362978,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704908,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -4390,10 +4670,10 @@
         "format",
         "user"
       ],
-      "stars": 362847,
+      "stars": 362978,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798705034,
+      "checks": 5,
       "since": 1798705036
     },
     {
@@ -4412,10 +4692,10 @@
         "question",
         "user"
       ],
-      "stars": 362847,
+      "stars": 362978,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704833,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -4436,11 +4716,36 @@
         "review",
         "test"
       ],
-      "stars": 346335,
+      "stars": 346389,
+      "probe": "Qwen3 8B",
+      "graded": 1798704834,
+      "checks": 5,
+      "since": 1798704835
+    },
+    {
+      "id": "obra/superpowers/executing-plans",
+      "path": "skills/executing-plans/SKILL.md",
+      "kind": "write",
+      "revision": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "sha256": "a567f05258a0613e5dce5f00c4e56a0d1be10f58278f8de0855365135890f45e",
+      "size": 19928,
+      "license": "MIT",
+      "score": 90,
+      "features": [
+        "action",
+        "code",
+        "format",
+        "output",
+        "plan",
+        "review",
+        "test"
+      ],
+      "track": "project",
+      "stars": 346389,
       "probe": "Qwen3 8B",
       "checks": 5,
-      "graded": 1798704834,
-      "since": 1798704835
+      "graded": 1798712389,
+      "since": 1798712390
     },
     {
       "id": "obra/superpowers/receiving-code-review",
@@ -4460,10 +4765,10 @@
         "review",
         "test"
       ],
-      "stars": 346335,
+      "stars": 346389,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704909,
+      "checks": 5,
       "since": 1798704909
     },
     {
@@ -4481,10 +4786,10 @@
         "review",
         "test"
       ],
-      "stars": 346335,
+      "stars": 346389,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798704835,
+      "checks": 5,
       "since": 1798704835
     },
     {
@@ -4503,10 +4808,10 @@
         "question",
         "test"
       ],
-      "stars": 346335,
+      "stars": 346389,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798705060,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -4525,11 +4830,33 @@
         "output",
         "test"
       ],
-      "stars": 346335,
+      "stars": 346389,
+      "probe": "Qwen3 8B",
+      "graded": 1798705066,
+      "checks": 5,
+      "since": 1798705068
+    },
+    {
+      "id": "obra/superpowers/verification-before-completion",
+      "path": "skills/verification-before-completion/SKILL.md",
+      "kind": "write",
+      "revision": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "sha256": "2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3",
+      "size": 3646,
+      "license": "MIT",
+      "score": 90,
+      "features": [
+        "action",
+        "code",
+        "output",
+        "test"
+      ],
+      "track": "project",
+      "stars": 346389,
       "probe": "Qwen3 8B",
       "checks": 5,
-      "graded": 1798705066,
-      "since": 1798705068
+      "graded": 1798712323,
+      "since": 1798712346
     },
     {
       "id": "obra/superpowers/writing-plans",
@@ -4549,10 +4876,10 @@
         "test",
         "user"
       ],
-      "stars": 346335,
+      "stars": 346389,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798705068,
+      "checks": 5,
       "since": 1798705068
     },
     {
@@ -4575,14 +4902,19 @@
         "test",
         "user"
       ],
-      "stars": 346335,
+      "stars": 346389,
       "probe": "Qwen3 8B",
-      "checks": 5,
       "graded": 1798705035,
+      "checks": 5,
       "since": 1798705036
     }
   ],
   "rejected": [
-    "research"
-  ]
+    "addyosmani/agent-skills/spec-driven-development",
+    "research",
+    "pytest-coverage",
+    "github/awesome-copilot/breakdown-feature-implementation"
+  ],
+  "clock": "52899693202",
+  "timer": "52946446872"
 }
